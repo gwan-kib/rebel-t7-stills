@@ -23,12 +23,14 @@ Every camera entry below is implemented in source and exercised with simulated s
 | [Automatic HDR](docs/features/hdr.md) and [night mode](docs/features/night.md) | Bracket and burst requests | Alignment, movement rejection, highlight recovery or denoising |
 | [Diagnostics](docs/features/diagnostics.md) and [temperature](docs/features/temperature.md) | Memory, timing, error and sensor status | Synthetic telemetry and host benchmarks |
 
+The [stills tests](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522461508) exercise the desktop tools and simulated module. The [QEMU tests](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522110099) run the two ARM programs on a generic Versatile/PB board. Canon startup, physical controls and image capture remain unverified. See [test details](docs/testing.md).
+
 ## Quick start
 
-Use a little-endian x86-64 Linux desktop with Python 3.12, venv, pip, GCC, GNU make, Bash, coreutils and Git. From the directory containing the delivered Git bundle, use an empty destination. With the source ZIP instead, extract it once and start at `cd`.
+Use a little-endian x86-64 Linux desktop with Python 3.12, venv, pip, GCC, GNU make, Bash, coreutils and Git. Clone the private repository using your authenticated Git client. For the offline bundle, replace the first command with `git clone -b main rebel-t7-stills.bundle rebel-t7-stills`. With the source ZIP, extract it to an empty folder and start at `cd`.
 
 ```sh
-git clone -b main rebel-t7-stills.bundle rebel-t7-stills
+git clone -b main https://github.com/gwan-kib/rebel-t7-stills.git
 cd rebel-t7-stills
 python3 -m venv .venv
 . .venv/bin/activate

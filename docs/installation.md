@@ -10,6 +10,8 @@ Copy photographs to independent storage and open a sample from each backup. Keep
 
 ## Verify the source
 
+For a GitHub checkout use the [private main branch](https://github.com/gwan-kib/rebel-t7-stills/tree/main) and the [README commands](../README.md). Use `git rev-parse HEAD` and `git status --short` to check the revision and a clean working tree. Compare HEAD to the handoff revision if reproducing this exact build.
+
 If you have the bundle, the ZIP and the accompanying checksums in the same folder, verify those files before extraction. From their parent directory run the following once.
 
 ```sh

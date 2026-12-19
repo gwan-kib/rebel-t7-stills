@@ -2,7 +2,7 @@
 
 **No feature here has been physically tested or installed.** The sole target `2000D.110` produces a real relocatable ML API 8 ARM object. It has no boot path or live driver. All GUI, card, lens and release connections require a verified ML host and continued Canon operation. The table lists additional dependencies. A plus in a feature name does not indicate hardware validation.
 
-- **Source** means inspected or implemented code. **Host** runs compiled or Python code on a computer. **ARM lab** executes a build with simulated events in Unicorn. **Object** executes the unchanged target linked to four service substitutes. **Historical QEMU** describes earlier Canon firmware experiments. No simulated result proves an installed feature.
+- **Source** means inspected or implemented code. **Host** runs compiled or Python code on a computer. **ARM lab** executes a build with simulated events on a generic CPU. **Object** executes the unchanged target linked to four service substitutes. **Historical QEMU** describes earlier Canon firmware experiments. No simulated result proves an installed feature.
 - [Assumptions](assumptions.md) covers estimates. [Testing](testing.md) gives results and [reuse](reuse.md) pins revisions. Most display and sequence contracts run on both host and ARM lab. Formatted menu strings and file I/O run on host only.
 
 | Feature | Implemented and integrated | Evidence | Additional camera dependency |
@@ -21,14 +21,18 @@
 | [Cropmarks](features/cropmarks.md) | Thirds, square, 16:9 | Known coordinates, immutable source | Sensor framing relative to display |
 | [Intervalometer](features/intervalometer.md) | Delay, count, interval, cancel | Deadlines, wraparound and restore | Ready, capture completion and free-space signals |
 | [Motion](features/motion.md) | Grid, sensitivity, cooldown and count | Synthetic change, static, cooldown and re-arm | Preview cadence and release permission |
-| [Trap](features/trap-focus.md) | Confirmation edges and lens gate | Held focus, reacquisition, incompatible lens | Valid confirmation source and compatible lens |
+| [Trap](features/trap-focus.md) | Confirmation edges and lens gate | Held focus, reacquisition, busy and review gaps, incompatible lens | Valid confirmation source and compatible lens |
 | [Focus stack](features/focus-stack.md) | Relative steps and group IDs in simulation. Desktop grouping, alignment and sharp fusion | Cancel, motor failure, shifted pairs and 24 MP merge | Motor acknowledgments, endpoints, settling, recovery, actual file IDs |
 | [Dual ISO](features/dual-iso.md) | Fixed/automatic recovery policy and single-shot request only | Host/ARM pair, HTP, metering, clipping and restore checks | Sensor table, data coherency, polarity, reversible application and real artifact testing |
-| [CR2 to DNG](features/conversion.md) | Desktop ML reconstruction, model check, CFA, D65, WB and batch skips | Synthetic full-size CR2, two phases, four gain cases, decoder and pixel verification | Desktop independent of boot. Real interleaved colour and exposure references absent |
-| [HDR](features/hdr.md) | Shutter-offset bracket simulation and desktop alignment, masking and fusion | Range and storage failure, motion patch, highlight recovery and 24 MP bracket | Manual aperture stability, shutter override/readback and file binding |
-| [Night](features/night.md) | Fixed-exposure requests and desktop burst processing | Noise reduction, misalignment, movement masks and single-frame fallback | Sustained readiness, buffer and exposure feedback |
+| [CR2 to DNG](features/conversion.md) | Desktop ML reconstruction, model check, CFA, D65, WB and batch skips | Synthetic full-size CR2, two phases, four gain cases, decoder, pixels and eight synthetic colour patches | Desktop independent of boot. Real interleaved colour and exposure references absent |
+| [HDR](features/hdr.md) | Shutter-offset bracket simulation and desktop alignment, masking and fusion | Range, shutter change and storage failures, colour motion, single-channel highlight recovery and 24 MP bracket | Manual aperture stability, shutter override/readback and file binding |
+| [Night](features/night.md) | Fixed-exposure requests and desktop burst processing | Noise reduction, misalignment, equal-luminance motion and single-frame fallback | Sustained readiness, buffer and exposure feedback |
 | [Diagnostics](features/diagnostics.md) | Memory, frame duration, errors and host profiling | Simulated readings, low-memory and full-storage checks | Trustworthy telemetry and nonblocking time source |
 | [Temperature](features/temperature.md) | Unavailable/uncalibrated/calibrated distinction, thermal stop | Missing and raw labels plus simulated protection | Calibrated source and thermal events |
+
+## Where the ARM tests ran
+
+The [Unicorn run](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522461508) and [qemu-eos run](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522110099) each passed the same 68 object checks and 224 lab assertions. These use simulated ML services and synthetic inputs. The QEMU job also exercised four debugger tests. Its 2000D machine-list check verifies registration only.
 
 ## Startup dependency
 

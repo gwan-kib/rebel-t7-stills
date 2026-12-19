@@ -44,7 +44,9 @@ If pip reports a missing distribution, check the platform tags and Python versio
 | `make host` | Native `build/stilllab`, `build/render`, `build/cr2hdr` and `build/contracts` |
 | `make 2000D.110` | Relocatable ARM946E-S `build/2000D.110.o`, built from the target adapter and portable C. The Makefile fixes this target |
 | `make arm-test` | Audit target imports, link it against four substitutes, then execute that harness and a separate simulation image with Unicorn |
+| `make qemu-test` | Optional debugger and ARM tests using the absolute path in `QEMU_DEBUGGER_TEST_BINARY`. See [emulation](emulation.md) |
 | `make -j2 check` | Public evidence, contracts, desktop, documentation and sanitizer checks, including the cross-build |
+| `make examples-test` | Run every documented desktop processing command in an isolated temporary directory and check input hashes |
 | `make bench` | Host-only overlay CPU times |
 | `make bench-photos` | Optional high-memory 24 MP test with temporary files. Allow at least 5 GiB free RAM and 2 GiB temporary disk |
 | `make clean` | Removes the whole generated `build` directory, including any examples and results there |

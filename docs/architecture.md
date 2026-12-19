@@ -1,10 +1,10 @@
 # Architecture and safety boundaries
 
-There are three independent execution paths. Only the first two process images in this revision.
+The desktop and ARM implementations share a portable stills core. The ARM tests run on two emulators.
 
 1. **Desktop** runs the [companion](../companion/__main__.py) and a host version of the [module](../platform/2000D.110/module.c). A simulated ML runtime registers the actual menu and supplies synthetic states, events and buffers. Real files can be processed separately.
 2. **ARM** compiles the same portable C and the single `2000D.110` adapter into an object. One test links that exact object to simulated imports. Another recompiles with `T7_LAB` to connect an event rig. Both run on Unicorn. Neither executes Canon firmware.
-3. **qemu-eos** development uses historical startup evidence, validation code and an isolated replay of the pinned MPU request branch. No ML object is injected. See [emulation](emulation.md).
+3. **qemu-eos** development uses historical startup evidence, validation code and an isolated replay of the pinned MPU request branch. The generic QEMU test target uses the [same test entry](../tests/arm_start.S) as Unicorn. No ML code is injected into a Canon firmware image. See [emulation](emulation.md).
 
 ## Module lifecycle
 
@@ -26,6 +26,6 @@ Each tick performs at most one release or lens step. Readiness and resource chec
 
 ## Desktop pipeline and cost
 
-[Registration and fusion](../companion/merge.py) develops one candidate at a time, estimates integer offsets from windowed bandpass thumbnails, compares two spectral weightings on two scales, then checks a spatial grid within the observable exposure range. It accumulates weighted linear RGB over the overlap. Large shifts and poor matches are rejected. Night and HDR dilate motion masks. Focus uses local detail as weight. See [benchmarks](testing.md).
+[Registration and fusion](../companion/merge.py) develops one candidate at a time, estimates integer offsets from windowed bandpass thumbnails, compares two spectral weightings on two scales, then checks a spatial grid within the observable exposure range. It accumulates weighted linear RGB over the overlap. Large shifts and poor matches are rejected. Night and HDR compare both predicted luminance and individual RGB channels. They expand motion masks before fusion. Focus uses local detail as weight. See [benchmarks](testing.md).
 
 For P pixels, K frames and bounded thumbnails of T pixels, image processing costs roughly O(K(P + T log T)) plus bounded spatial refinement. Peak working memory is O(P), with large float32 temporaries. Tracking state, motion grid and histogram have fixed size. Preview is O(display pixels). Review is O(sensor samples + display pixels). These budgets favour desktop merging. The [converter](../companion/dual.py) delegates one mosaic at a time to the vendored reconstruction process with a 180-second timeout. No companion process contacts the camera.

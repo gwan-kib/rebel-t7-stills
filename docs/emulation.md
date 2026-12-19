@@ -7,7 +7,8 @@
 - `make evidence` checks the agreement of the manifest, recorded RAM-copy boundaries and hash, historical startup PCs and negative evidence. It compiles and executes the [request branch](../vendor/qemu/mpu-request.inc) with a test state and IRQ counter. At initial zero, writing `0x0083DC00` gives no IRQ. Starting the request bit high gives one IRQ, and repeating the write gives none. The earlier high level is a counterfactual only. We did not change the emulated camera's default behaviour.
 - The branch was also compared against the full pinned `hw/eos/mpu.c` by SHA-256 and fragment comparison. The profile patcher and `--check` were run on a disposable source subset. Seventy-nine public tests exercised emulated FlashIF behaviour, ROM checks, observer parsing, debugger deadlines and startup evidence validation.
 - `make arm-test` separately executes the object and the simulated program in Unicorn. The four ML service substitutes do not run Canon, load a card or establish a usable ML menu on a body.
-- No patched QEMU executable was available locally. The Linux package route failed and the available source subset was insufficient for a full emulator build. The source-build workflow and four stopped-machine GDB/QMP transport tests were not executed locally. The connected GitHub source history records earlier work. No current private firmware replay, Canon boot, on-camera ML execution or continued Canon operation was observed.
+- The local environment lacked the QEMU executable. The [hosted source build](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50521024527) built the pinned qemu-eos 4.2.1, verified the 2000D machine listing and passed four real transport tests on a stopped ARM Versatile/PB guest. These cover register reads, memory packet boundaries, timeouts, reconnect and shutdown. No current private firmware replay, Canon boot, on-camera ML execution or continued Canon operation was observed.
+- In the [expanded QEMU job](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522110099) at [e63c0a8](https://github.com/gwan-kib/rebel-t7-stills/commit/e63c0a89c599f1a11c96434c8c6d561902fcba34), the same four debugger tests passed and both test programs executed on the generic ARM board. The object harness reached 68 checks and the lab reached 224, including the delayed-focus and shutter-change regressions. The subsequent desktop and documentation changes leave the ARM sources, build and emulator tooling unchanged.
 
 ## Earlier Canon execution, all historical
 
@@ -24,11 +25,13 @@ The [startup validator](../tools/eos2000d/qemu_smoke.py) requires ROM identity, 
 
 ## Optional reproduction tiers
 
-For public checks use `make -j2 check`. For a full emulator use the [pinned source workflow](../.github/workflows/qemu-source-build.yml) in an isolated build directory. It exports qemu-eos, dtc and keycodemapdb, checks revisions, compares and applies the patch to an exported copy, and builds only ARM softmmu. Never apply the patch to a working source repository. With `QEMU` set to that executable the separate transport check is
+For public checks use `make -j2 check`. For a full emulator use the [pinned source workflow](../.github/workflows/qemu-source-build.yml) in an isolated build directory. It exports qemu-eos, dtc and keycodemapdb, checks revisions, compares and applies the patch to an exported copy, and builds only ARM softmmu. Never apply the patch to a working source repository. With `QEMU` set to the absolute path of that executable, run the following in the project root using the [development environment](building.md).
 
 ```sh
-QEMU_DEBUGGER_TEST_BINARY="$QEMU" timeout 90 python3 -m unittest tools.eos2000d.integration -v
+QEMU_DEBUGGER_TEST_BINARY="$QEMU" make qemu-test
 ```
+
+The [transport suite](../tools/eos2000d/integration.py) leaves its generic guest stopped. The separate [ARM runner](../tools/check_arm.py) starts a fresh Versatile/PB guest for each test executable and checks the entry PC. The [test entry](../tests/arm_start.S) sets a stack in synthetic RAM, calls the C contracts and returns the assertion count and first failing line in two registers at a named breakpoint. It is absent from the module object. Both emulators must reach that endpoint with the expected count and zero failure. No semihosting, network connection to a body, private disk, or camera firmware is needed.
 
 **Private optional procedure, skipped here.** It is solely for an existing authorized offline archive and a locally built emulator. The workdir and private output parent must be absolute paths outside Git and cloud sync, with the existing matching `2000D/110/ROM1.BIN` beneath the workdir and no ROM0. The validator requires 33,554,432 bytes and the exact manifest SHA-256. Stop on any mismatch. No new dump is requested. The following is the historical experiment with explicit assumptions and bounded times. It uses only virtual disk files.
 

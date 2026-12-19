@@ -216,5 +216,5 @@ int main(void) {
 int snprintf(char *buf,size_t size,const char *fmt,...) {
     (void)buf; (void)size; (void)fmt; return 0;
 }
-int result_count(void) { return checks; }
+__attribute__((used,retain)) int result_count(void) { return checks; }
 #endif

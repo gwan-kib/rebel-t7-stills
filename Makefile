@@ -17,7 +17,7 @@ build/2000D.110.o: $(CORE) $(HEADERS) | build
 build/contracts: tests/contracts.c tests/rig.h $(CORE) $(HEADERS) | build
 	$(CC) $(WARN) -DT7_LAB -O2 $(CORE) $< -o $@
 build/arm-test.elf: tests/contracts.c tests/rig.h $(CORE) $(HEADERS) | build
-	$(ARM) -DT7_LAB -DARM_LAB $(CORE) $< -Wl,-e,contracts -o $@
+	$(ARM) -g -DT7_LAB -DARM_LAB $(CORE) $< -Wl,-e,contracts -o $@
 build/cr2hdr: $(wildcard $(RAW)/*) $(HEADERS) | build
 	$(CC) -std=gnu11 -DCR2HDR_HOST64 -fno-strict-aliasing -O2 $(RAW)/{cr2hdr,dither,timing}.c -lm -o $@
 sanitize: | build

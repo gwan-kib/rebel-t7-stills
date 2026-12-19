@@ -70,42 +70,84 @@ def overlap(shape, dy, dx):
     )
 
 
-def registration(ref, other):
-    """Phase-only correlation on a bounded thumbnail, then integer spatial refinement."""
+def registration(ref, other, offset=0):
+    """Propose translations at three spectral weightings and refine accepted peaks."""
     h, w = ref.shape
-    scale = max(1, (max(h, w) + 767) // 768)
-    a, b = edges(ref, scale), edges(other, scale)
-    win = np.outer(np.hanning(a.shape[0]), np.hanning(a.shape[1])).astype(np.float32)
-    spec = fft.rfft2(a * win) * fft.rfft2(b * win).conj()
-    corr = fft.irfft2(spec / (abs(spec) + 1e-5), s=a.shape)
-    peak = np.unravel_index(corr.argmax(), corr.shape)
-    dy, dx = (int((x + n // 2) % n - n // 2) * scale for x, n in zip(peak, a.shape))
-    if abs(dy) > h * 0.15 or abs(dx) > w * 0.15:
+    # Complementary focus planes may share little fine detail. Score peaks
+    # from two resolutions and two degrees of phase whitening on one grid.
+    candidates = []
+    scales = sorted(
+        {
+            max(1, min(min(h, w) // 16, (max(h, w) + size - 1) // size))
+            for size in (768, 288)
+        }
+    )
+    for scale in scales:
+        a, b = edges(ref, scale), edges(other, scale)
+        win = np.outer(np.hanning(a.shape[0]), np.hanning(a.shape[1])).astype(
+            np.float32
+        )
+        spec = fft.rfft2(a * win) * fft.rfft2(b * win).conj()
+        magnitude = abs(spec) + 1e-5
+        for spectrum in (spec / magnitude, spec / np.sqrt(magnitude)):
+            corr = fft.irfft2(spectrum, s=a.shape)
+            peak = np.unravel_index(corr.argmax(), corr.shape)
+            dy, dx = (
+                int((x + n // 2) % n - n // 2) * scale for x, n in zip(peak, a.shape)
+            )
+            if (
+                abs(dy) <= h * 0.15
+                and abs(dx) <= w * 0.15
+                and (dy, dx, scale) not in candidates
+            ):
+                candidates.append((dy, dx, scale))
+    if not candidates:
         return dy, dx, -1.0
-    # Match a sparse grid away from edges. Also try zero (esp. for focus stacks).
-    pad = max(abs(dy), abs(dx)) + scale + 2
-    if min(h, w) <= 2 * pad:
+    py = max(abs(c[0]) for c in candidates) + scale + 2
+    px = max(abs(c[1]) for c in candidates) + scale + 2
+    if h <= 2 * py or w <= 2 * px:
         return dy, dx, -1.0
-    step = max(1, max(h, w) // 220)
-    ys = np.arange(pad, h - pad, step)
-    xs = np.arange(pad, w - pad, step)
-    u = np.sqrt(ref[np.ix_(ys, xs)])
+    ys = np.arange(py, h - py, max(1, h // 200))
+    xs = np.arange(px, w - px, max(1, w // 220))
+    # Clip both to the range observable by *both* exposures. Otherwise broad
+    # saturated edges can pull a correct peak towards the brighter area.
+    factor = 2.0**offset
+    common = min(factor, 1.0)
+    u = np.sqrt(np.minimum(common, factor * ref[np.ix_(ys, xs)]))
     u -= u.mean()
     norm = np.sqrt((u * u).sum())
     if norm < 1e-6:
         return 0, 0, -1.0
 
     def score(y, x):
-        v = np.sqrt(other[np.ix_(ys - y, xs - x)])
+        v = np.sqrt(np.minimum(common, other[np.ix_(ys - y, xs - x)]))
         v -= v.mean()
         return float((u * v).sum() / (norm * np.sqrt((v * v).sum()) + 1e-9))
 
     best = score(0, 0), 0, 0
-    for y in range(dy - scale, dy + scale + 1):
-        for x in range(dx - scale, dx + scale + 1):
-            r = score(y, x)
-            if r > best[0]:
-                best = (r, y, x)
+    scores = {(0, 0): best[0]}
+    for dy, dx, scale in candidates:
+        stride = max(1, scale // 3)
+        for step, radius in ((stride, scale), (1, stride)):
+            local = -2.0, dy, dx
+            for y in range(dy - radius, dy + radius + 1, step):
+                for x in range(dx - radius, dx + radius + 1, step):
+                    if (
+                        abs(y) > h * 0.15
+                        or abs(x) > w * 0.15
+                        or abs(y) >= py
+                        or abs(x) >= px
+                    ):
+                        continue
+                    if (y, x) not in scores:
+                        scores[y, x] = score(y, x)
+                    if scores[y, x] > local[0]:
+                        local = scores[y, x], y, x
+            if local[0] > best[0]:
+                best = local
+            _, dy, dx = local
+            if stride == 1:
+                break
     return best[1], best[2], best[0]
 
 
@@ -178,7 +220,7 @@ def merge(kind, paths, ev=None):
         if image.shape != ref.shape:
             raise ValueError("Different image sizes or orientation")
         y = luminance(image)
-        dy, dx, quality = registration(base, y)
+        dy, dx, quality = registration(base, y, ev[i])
         item = dict(frame=i, shift_yx=[dy, dx], correlation=round(quality, 4))
         audit.append(item)
         if quality < (0.30 if kind == "focus" else 0.48):

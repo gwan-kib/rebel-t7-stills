@@ -1,0 +1,247 @@
+{
+  "schema_version": 1,
+  "target": {
+    "camera": "Canon EOS 2000D / Rebel T7",
+    "firmware": "1.1.0",
+    "rom1_sha256": "7c17f49c5521ffe2fa140371a1bcb6353874b94d5c2669982b86f35e639c1a12"
+  },
+  "entries": [
+    {
+      "symbol": "firmware_entry",
+      "address": "0xFE0C0000",
+      "status": "verified",
+      "evidence": "ROM1 offset 0xC0000 contains ARM branch 0xEA000001 to 0xFE0C000C; rescue log reports ROMBASEADDR 0xFE0C0000.",
+      "qemu_evidence": "Repeated QEMU hardware-breakpoint stops prove execution at FE0C0000 and FE0C000C in explicit direct-entry mode; normal reset does not reach this entry."
+    },
+    {
+      "symbol": "cstart",
+      "address": "0xFE0C3A38",
+      "status": "high-confidence",
+      "evidence": "Entry-path branch at 0xFE0C0638; startup prologue; calls verified below.",
+      "qemu_evidence": "Repeated debugger stops at FE0C3A38 after a byte-for-byte verified ROM-to-RAM copy; init entry follows. Physical reset remains unverified."
+    },
+    {
+      "symbol": "bzero32",
+      "address": "0x00029898",
+      "status": "verified-call-target",
+      "evidence": "BL from 0xFE0C3A6C resolves to 0x00029898; semantic label follows historical evidence.",
+      "qemu_evidence": "Executed after RAM initialization. ROM source FEA11BE0 copies to RAM 00029898; observed call arguments R0=00000F84, R1=00000078. Full bootstrap range matches canonical ROM1."
+    },
+    {
+      "symbol": "create_init_task",
+      "address": "0x00005254",
+      "status": "verified-call-target",
+      "evidence": "BL from 0xFE0C3B0C resolves to 0x00005254; semantic label follows historical evidence.",
+      "qemu_evidence": "Executed after ROM FE9ED59C copies to RAM 00005254. At the call R1=FE129718; scheduler handoff reaches that entry. No task layout inferred."
+    },
+    {
+      "symbol": "init_task",
+      "address": "0xFE129718",
+      "status": "strong-candidate",
+      "evidence": "Pointer literal at 0xFE0C3B34 targets code with a function prologue; task semantics need confirmation.",
+      "qemu_evidence": "Repeated debugger stops at FE129718 with SP=0014B728 and LR=00004200 after the RAM task-creation call. Later Startup.c line 220 flash-identification assertion prevents full boot."
+    },
+    {
+      "symbol": "historical_bss_patch_signature",
+      "address": "0xFE0C1B74",
+      "status": "rejected",
+      "evidence": "Observed word is 0xE3A0160D, not historical expected 0xE3A01732; no alternate patch inferred."
+    },
+    {
+      "symbol": "task_struct_variant",
+      "address": null,
+      "status": "unresolved",
+      "evidence": "Limited canonical creation/dispatch/store fields and current-task slot 31170 are qualified for firmware-110 observation in post-startup.md; full task/task_attr/context/linkage and physical structure variant remain unresolved."
+    },
+    {
+      "symbol": "card_led_register_and_values",
+      "address": null,
+      "status": "unresolved",
+      "evidence": "No confirmed effective LED access; literal 0xC0220134 absent; values 0x46/0x44 unsupported."
+    },
+    {
+      "symbol": "DryosDebugMsg",
+      "address": "0xFE11F3C8",
+      "status": "unverified-candidate",
+      "evidence": "Plausible function prologue only; call/string cross-references not confirmed."
+    },
+    {
+      "symbol": "RESTARTSTART_ram_reservation",
+      "address": "0x00C80000",
+      "status": "unresolved",
+      "evidence": "Historical RAM reservation lead only; RAM/BSS/allocator boundaries and overlap remain unknown."
+    }
+  ],
+  "qemu_runtime": {
+    "source_commit": "4b667a1d3c08ab7a55835d15ddbd884fa754946d",
+    "modes_tested_twice": [
+      "reset",
+      "direct-main",
+      "direct-main-low-vectors-experiment"
+    ],
+    "ram_copy": {
+      "rom_start": "0xFE9E9C48",
+      "rom_end_exclusive": "0xFEA36DE4",
+      "ram_start": "0x00001900",
+      "ram_end_exclusive": "0x0004EA9C",
+      "size": 315804,
+      "sha256": "9c57fd4e542d72f3e96a6c5641e91d85f3edb9f1364dbba1049118c587d179e2",
+      "verified_byte_for_byte": true
+    },
+    "normal_reset": "FFFF0000 filler -> undefined-vector loop FFFF0004; main not reached",
+    "direct_main": "init-task entry reached; first IRQ uses inherited high vector FFFF0018 then undefined-vector loop",
+    "low_vectors_experiment": "SCTLR.V cleared only for explicit direct entry; Startup/Startup.c line 220 assertion at FE0C1C44 -> RAM 00003CBC -> self-loop 00003CDC",
+    "full_boot_verified": false,
+    "physical_bootloader_state_verified": false,
+    "flash_device_identity_verified": false
+  },
+  "flashif_analysis": {
+    "rom1_sha256": "7c17f49c5521ffe2fa140371a1bcb6353874b94d5c2669982b86f35e639c1a12",
+    "ram_wrapper": "0x000027C4",
+    "rom_source": "0xFE9EAB0C",
+    "measured_status_return": 0,
+    "measured_manufacturer_output": 6,
+    "accepted_tuples": [
+      [
+        "0xC2",
+        "0x25",
+        "0x39"
+      ],
+      [
+        "0x20",
+        "0xBB",
+        "0x19"
+      ],
+      [
+        "0x01",
+        "0x02",
+        "0x19"
+      ]
+    ],
+    "measured_command_sequence": [
+      "0x06",
+      "0x9F",
+      "0x05"
+    ],
+    "controller_accesses_per_trace": 153,
+    "trace_repeats": 2,
+    "assertion_resolved": false,
+    "physical_flash_identity_verified": false,
+    "emulator_behavior_changed": false,
+    "reference": "flashif.md",
+    "scope": "historical/default behavior without flash-id"
+  },
+  "flashif_c22539_experiment": {
+    "evidence_classes": [
+      "QEMU",
+      "Experiment"
+    ],
+    "physical_identity_status": "unresolved",
+    "physical_flash_identity_verified": false,
+    "ki_019_resolved": false,
+    "default_enabled": false,
+    "selection": "2000D,firmware=110;start=main;vectors=low;flash-id=c22539",
+    "trace_repeats": 2,
+    "execution_bound_seconds": 30,
+    "returned_id": [
+      "0xC2",
+      "0x25",
+      "0x39"
+    ],
+    "status_reads": [
+      2,
+      2
+    ],
+    "wrapper_status": 0,
+    "commands": [
+      "0x06",
+      "0x9F",
+      "0x05",
+      "0x06",
+      "0x9F",
+      "0x05",
+      "0xE9"
+    ],
+    "controller_accesses": 353,
+    "bank_byte_accesses": 20,
+    "initializer_executed": "0x00002938",
+    "initializers_monitored_not_hit": [
+      "0x00002B0C",
+      "0x00002CE4"
+    ],
+    "geometry": {
+      "size": 33554432,
+      "ranges": [
+        {
+          "count": 64,
+          "size": 4096
+        },
+        {
+          "count": 508,
+          "size": 65536
+        }
+      ],
+      "pointer": "0x002D0488",
+      "dispatch_index": 1,
+      "registration_return": 0
+    },
+    "observed_task_entries": [
+      "0xFE0D3C94",
+      "0xFE0C12AC",
+      "0xFE2C1438",
+      "0xFE2BA2F4",
+      "0xFE0C69DC"
+    ],
+    "bounded_final_pc": "0xFE2BA330",
+    "wait_classification": "PowerMgr CP15 power-save wait; fatal-blocker interpretation unproven",
+    "line_220_taken": false,
+    "full_boot_verified": false,
+    "mpu_handshake_verified": false,
+    "gui_startup_verified": false,
+    "reference": "flashif.md"
+  },
+  "post_startup_observation": {
+    "evidence_classes": [
+      "QEMU",
+      "Experiment"
+    ],
+    "reference": "post-startup.md",
+    "bounded_runs_seconds": [
+      60,
+      60,
+      120,
+      120
+    ],
+    "tasks_created_and_entered_per_run": 10,
+    "current_task_slot": "0x00031170",
+    "current_task_store_pcs": [
+      "0x00001980",
+      "0x00001D28",
+      "0x00001D94"
+    ],
+    "tcb_observation_offsets": {
+      "entry": "0x0C",
+      "argument": "0x10",
+      "wait_object": "0x14",
+      "allocated_stack_base": "0x1C",
+      "stack_size": "0x20",
+      "name_pointer": "0x24",
+      "id": "0x40",
+      "state_byte": "0x49",
+      "wait_kind_byte": "0x4D",
+      "saved_sp": "0x50"
+    },
+    "structure_variant_selected": false,
+    "power_wait_bypassed": false,
+    "hotplug_wait_bypassed": false,
+    "qemu_behavior_changed": false,
+    "first_unserved_dependency": "Initial Intercom request queues 04 02 00 00 and writes 0083DC00 to C022D0C4; zero-initialized QEMU MREQ latch has no falling edge, hence no IRQ50/36 or response; Startup retains mask 2. Correct initial latch state is unresolved.",
+    "startup_callback_observed": false,
+    "property_dispatches_per_120_second_run": 11,
+    "storage_startup_verified": false,
+    "gui_startup_verified": false,
+    "physical_flash_identity_verified": false,
+    "ki_019_resolved": false,
+    "full_boot_verified": false
+  }
+}

@@ -31,7 +31,11 @@ test: host
 	timeout 10 ./build/contracts
 	timeout 60 $(PY) -m unittest discover -s tools/eos2000d -t .
 	timeout 180 $(PY) -m unittest discover -s tests
-check: test arm-test sanitize raw-sanitize
+check: test arm-test sanitize raw-sanitize evidence
+.PHONY: evidence
+evidence:
+	timeout 10 $(PY) tools/check_evidence.py
+	timeout 15 $(PY) tools/check_mreq.py
 clean:
 	rm -rf build
 build/stilllab: tools/stilllab.c tests/rig.h $(CORE) $(HEADERS) | build
@@ -46,3 +50,6 @@ bench: | build
 	timeout 15 ./build/bench
 build/render: tools/render.c $(CORE) $(HEADERS) | build
 	$(CC) $(WARN) -O2 core/*.c $< -o $@
+.PHONY: bench-photos
+bench-photos:
+	for kind in night focus hdr correlated; do timeout 240 $(PY) tools/bench_photos.py $$kind || exit 1; done

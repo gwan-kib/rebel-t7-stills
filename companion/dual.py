@@ -136,7 +136,7 @@ def convert_mosaic(data, dest, left, top, cfa, black, white, gains=None, orienta
         256 <= w <= 6144
         and w % 4 == 0
         and 256 <= h <= 4096
-        and 32 <= left <= 128
+        and 40 <= left <= 128
         and left % 2 == 0
         and 24 <= top <= 96
         and 512 <= black <= 4096

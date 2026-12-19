@@ -1,4 +1,5 @@
 """Replay the idle transmit branch from a pinned *source* tree, without a ROM."""
+
 import hashlib
 import subprocess
 import sys
@@ -16,7 +17,8 @@ def check(tree):
     a = text.index("int prev_value = eos_state->mpu.status;")
     b = text.index("\n    }\n    else", a)
     # Only the hardware and IRQ counter are doubles. Execute the upstream branch.
-    program = """
+    program = (
+        """
 #include <stdint.h>
 #include <assert.h>
 struct state {
@@ -27,7 +29,9 @@ static int interrupts;
 static void eos_trigger_int(int irq, int delay) { assert(irq==1 && !delay); interrupts++; }
 static void write_port(struct state *eos_state, int value) {
     const char *msg; intptr_t msg_arg1; int receive_finished;
-""" + text[a:b] + """
+"""
+        + text[a:b]
+        + """
 }
 int main(void) {
     struct model m = {0x00100000, 1};
@@ -42,10 +46,16 @@ int main(void) {
     assert(interrupts==1);
 }
 """
+    )
     with TemporaryDirectory() as d:
         exe = Path(d) / "probe"
-        subprocess.run(["cc", "-x", "c", "-", "-o", exe], input=program,
-                       text=True, check=True, timeout=10)
+        subprocess.run(
+            ["cc", "-x", "c", "-", "-o", exe],
+            input=program,
+            text=True,
+            check=True,
+            timeout=10,
+        )
         subprocess.run([exe], check=True, timeout=2)
     print("mpu.c branch replay: baseline 0 IRQ, hypothetical previous high 1 IRQ")
 

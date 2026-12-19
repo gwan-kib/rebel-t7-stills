@@ -1,5 +1,5 @@
 SHELL := /bin/bash
-TARGET := 2000D.110
+override TARGET := 2000D.110
 PY := python3
 CORE := $(wildcard core/*.c) $(wildcard platform/$(TARGET)/*.c)
 HEADERS := core/*.h core/*.inc platform/$(TARGET)/*.h vendor/ml/src/*.h vendor/ml/src/*.inc
@@ -19,7 +19,7 @@ build/contracts: tests/contracts.c tests/rig.h $(CORE) $(HEADERS) | build
 build/arm-test.elf: tests/contracts.c tests/rig.h $(CORE) $(HEADERS) | build
 	$(ARM) -g -DT7_LAB -DARM_LAB $(CORE) $< -Wl,-e,contracts -o $@
 build/cr2hdr: $(wildcard $(RAW)/*) $(HEADERS) | build
-	$(CC) -std=gnu11 -DCR2HDR_HOST64 -fno-strict-aliasing -O2 $(RAW)/{cr2hdr,dither,timing}.c -lm -o $@
+	$(CC) -Wall -Wextra -Werror -std=gnu11 -DCR2HDR_HOST64 -fno-strict-aliasing -O2 $(RAW)/{cr2hdr,dither}.c -lm -o $@
 sanitize: | build
 	$(CC) $(WARN) -DT7_LAB -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -g $(CORE) tests/contracts.c -o build/checked
 	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 timeout 15 ./build/checked
@@ -29,8 +29,16 @@ test: host
 	timeout 10 ./build/contracts
 	timeout 60 $(PY) -m unittest discover -s tools/eos2000d -t .
 	timeout 180 $(PY) -m unittest discover -s tests
-check: test arm-test sanitize
+check: test arm-test sanitize raw-sanitize
 clean:
 	rm -rf build
 build/stilllab: tools/stilllab.c tests/rig.h $(CORE) $(HEADERS) | build
 	$(CC) $(WARN) -DT7_LAB -Itests -O2 $(CORE) $< -o $@
+.PHONY: raw-sanitize
+raw-sanitize: | build
+	$(CC) -Wall -Wextra -Werror -std=gnu11 -DCR2HDR_HOST64 -fno-strict-aliasing -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -g -O1 $(RAW)/{cr2hdr,dither}.c -lm -o build/checked-raw
+	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 timeout 45 $(PY) tools/check_raw.py
+.PHONY: bench
+bench: | build
+	$(CC) $(WARN) -O2 core/*.c tools/benchmark.c -o build/bench
+	timeout 15 ./build/bench

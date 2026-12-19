@@ -44,13 +44,11 @@ static int is_bright[4];
 
 #include "../../src/raw.h"
 #define printf(...) fprintf(stderr, __VA_ARGS__)
-#include "qsort.h"  /* much faster than standard C qsort */
 
 #include "wirth.h"  /* fast median, generic implementation (also kth_smallest) */
 #include "optmed.h" /* fast median for small common array sizes (3, 7, 9...) */
 
 #include "dither.h"
-#include "timing.h"
 int chroma_smooth_method = 2;
 int fix_pink_dots = 0;
 int fix_bad_pixels = 1;
@@ -58,7 +56,7 @@ int use_fullres = 1;
 int use_alias_map = 1;
 int use_stripe_fix = 1;
 
-#define debug_bad_pixels 0
+
 static int sensor_rggb;
 #define FAIL(fmt,...) { fprintf(stderr, "Error: "); fprintf(stderr, fmt, ## __VA_ARGS__); fprintf(stderr, "\n"); exit(1); }
 #define CHECK(ok, fmt,...) { if (!(ok)) FAIL(fmt, ## __VA_ARGS__); }
@@ -415,6 +413,7 @@ static int black_subtract_simple(int left_margin, int top_margin)
         }
     }
 
+    CHECK(num>0, "no masked columns");
     int new_black = median_int_wirth(samples, num);
 
     free(samples); samples = 0;
@@ -575,14 +574,14 @@ static int identify_bright_and_dark_fields(int rggb)
     int ref_off = hist_total * 0.05;
     for (ref = 0; ref < ref_max; ref++)
     {
-        int changed = 0;
+
         for (int i = 0; i < 4; i++)
         {
             while (acc[i] < ref)
             {
                 acc[i] += hist[i][raw[i]];
                 raw[i]++;
-                changed = 1;
+
             }
         }
 
@@ -814,6 +813,7 @@ static int match_exposures(double* corr_ev, int* white_darkened)
     free(dark);
     free(bright);
 
+    if (!(a > 0)) return 0;
     /* apply the correction */
     double b20 = b * 16;
     for (int y = 0; y < h; y ++)
@@ -842,7 +842,7 @@ static int match_exposures(double* corr_ev, int* white_darkened)
     }
     *white_darkened = (white20 - black20 + b20) * a + black20;
 
-    if (!(a>0)) return 0;
+
     double factor = 1/a;
     if (factor < 1.2 || !isfinite(factor))
     {
@@ -935,6 +935,7 @@ static void find_and_fix_bad_pixels(int dark_noise, int bright_noise, int* raw2e
 
     int black = raw_info.black_level;
 
+    (void)bright_noise; (void)ev2raw;
     printf("Looking for hot/cold pixels...\n");
 
     /* hot pixel map */
@@ -1030,7 +1031,7 @@ static void find_and_fix_bad_pixels(int dark_noise, int bright_noise, int* raw2e
     for (int y = 0; y < h; y ++)
         for (int x = 0; x < w; x ++)
             if (hotpixel[x + y*w])
-                raw_set_pixel20(x, y, debug_bad_pixels ? black : hotpixel[x + y*w]);
+                raw_set_pixel20(x, y, (int)hotpixel[x + y*w]);
 
     if (hot_pixels)
         printf("Hot pixels      : %d\n", hot_pixels);
@@ -1190,7 +1191,7 @@ static int hdr_interpolate()
     double corr_ev = 0;
     int white_darkened = white_bright;
     int ok = match_exposures(&corr_ev, &white_darkened);
-    if (!ok) goto err;
+    if (!ok || white_darkened <= black || white_darkened >= (1<<20)) goto err;
 
     /* run a second black subtract pass, to fix whatever our funky processing may do to blacks */
     black_subtract_simple(raw_info.active_area.x1, raw_info.active_area.y1);
@@ -1365,7 +1366,7 @@ static int hdr_interpolate()
                 {
                     int f = bright[x + y*w];
                     /* if the brighter copy is overexposed, the guessed pixel for sure has higher brightness */
-                    fullres[x + y*w] = f < white_darkened ? f : MAX(f, dark[x + y*w]);
+                    fullres[x + y*w] = f < white_darkened ? f : MAX(f, (int)dark[x + y*w]);
                 }
                 else
                 {
@@ -1615,7 +1616,7 @@ static int hdr_interpolate()
     {
         for (int x = 0; x < w; x ++)
         {
-            overexposed[x + y * w] = bright[x + y * w] >= white_darkened || dark[x + y * w] >= white ? 100 : 0;
+            overexposed[x + y * w] = (int)bright[x + y * w] >= white_darkened || (int)dark[x + y * w] >= white ? 100 : 0;
         }
     }
 
@@ -1760,7 +1761,6 @@ cleanup:
     return ret;
 }
 
-/* filters a monochrome image */
 /* Little-endian input header followed by a full 14-bit mosaic in u16.
  * The parent validates file type, model, CFA and row-pair evidence. */
 int main(void)
@@ -1769,7 +1769,7 @@ int main(void)
     CHECK(fread(header,4,7,stdin)==7, "short header");
     int w=header[0], h=header[1], left=header[2], top=header[3];
     CHECK(w>=256 && w<=6144 && !(w%4) && h>=256 && h<=4096 &&
-          left>=32 && left<=128 && !(left%2) && top>=24 && top<=96 &&
+          left>=40 && left<=128 && !(left%2) && top>=24 && top<=96 &&
           header[4]<=1 && header[5]>=512 && header[5]<=4096 &&
           header[6]>=10000 && header[6]<16384, "invalid geometry or levels");
     sensor_rggb=header[4];
@@ -1786,6 +1786,7 @@ int main(void)
     fast_randn_init();
     CHECK(hdr_check(), "unconfirmed Dual ISO");
     CHECK(black_subtract(left,top), "black correction failed");
+    CHECK(raw_info.black_level >= 512 && raw_info.black_level <= 4096, "invalid measured black");
     CHECK(hdr_interpolate(), "inconclusive or unsupported interlace");
     uint32_t levels[2]={raw_info.black_level,raw_info.white_level};
     CHECK(fwrite(levels,4,2,stdout)==2 && fwrite(buf,2,w*h,stdout)==(size_t)w*h,

@@ -11,13 +11,13 @@ class RomManifestTests(unittest.TestCase):
         image = (
             bytes.fromhex("01 00 00 EA")
             + b"\x00" * 28
-            + b"Canon EOS 2000D Firmware Version 1.3.0\x00"
+            + b"Canon EOS 2000D Firmware Version 1.1.0\x00"
         )
 
         with tempfile.TemporaryDirectory() as tmpdir:
             path = Path(tmpdir) / "synthetic-rom.bin"
             path.write_bytes(image)
-            manifest = inspect_image(path, 0xFE0C0000, firmware="1.3.0")
+            manifest = inspect_image(path, 0xFE0C0000, firmware="1.1.0")
 
         self.assertEqual(manifest["mapping"]["first_word_le"], "0xEA000001")
         self.assertTrue(manifest["mapping"]["expected_first_word_matches"])
@@ -27,7 +27,7 @@ class RomManifestTests(unittest.TestCase):
         self.assertEqual(manifest["source"]["byte_size"], len(image))
         self.assertEqual(len(manifest["source"]["sha256"]), 64)
         self.assertTrue(
-            any("1.3.0" in item["text"] for item in manifest["ascii_evidence"])
+            any("1.1.0" in item["text"] for item in manifest["ascii_evidence"])
         )
 
     def test_bank_base_is_distinct_from_main_entry_and_mirrors(self):

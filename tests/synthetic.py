@@ -74,3 +74,14 @@ def cr2(data):
         + raw.ljust(512, b"\0")
         + jpg
     )
+
+
+if __name__ == "__main__":
+    import sys
+    from pathlib import Path
+
+    dest = Path(sys.argv[1])
+    dest.mkdir(parents=True, exist_ok=False)
+    for name, gain in (("dual", 4), ("normal", 1)):
+        with (dest / (name + ".CR2")).open("xb") as f:
+            f.write(cr2(sensor(4051, 6096, gain=gain)))

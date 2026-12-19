@@ -29,7 +29,7 @@ const char *reason(enum status s) {
     static const char *const msg[] = {"OK",
                                       "Check settings / zebra order",
                                       "Requires 2000D.110",
-                                      "Capture disabled: unverified 1.1.0 backend",
+                                      "Unavailable on 1.1.0 without verified driver",
                                       "Check still mode / Live View",
                                       "Lens needs focus drive or confirmation",
                                       "Card unavailable or full",
@@ -48,7 +48,8 @@ const char *reason(enum status s) {
                                       "RAW required",
                                       "Stopped by thermal protection",
                                       "Missing exposure or metering",
-                                      "Missing group ID"};
+                                      "Missing group ID",
+                                      "Select a sequence first"};
     return (unsigned)s < sizeof msg / sizeof *msg ? msg[s] : "Unknown error";
 }
 

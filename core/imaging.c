@@ -103,7 +103,7 @@ enum status review(const Settings *s, enum mode mode, Frame f, unsigned black, u
         counts[cfa[i]]++;
     }
     if (counts[0] != 1 || counts[1] != 2 || counts[2] != 1 || (cfa[0] == 1) == (cfa[1] == 1) ||
-        cfa[0] == cfa[2])
+        (cfa[0] == 1) == (cfa[2] == 1))
         return BAD_FRAME;
     *st = (struct stats){0};
     for (unsigned i = 0; i < c.w * c.h; i++)

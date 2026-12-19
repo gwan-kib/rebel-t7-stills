@@ -106,6 +106,8 @@ static int images(void) {
     f.bytes--;
     ASSERT(review(&s, REVIEW, f, 100, 164, cfa, c, &st) == BAD_FRAME);
     f.bytes++;
+    const uint8_t not_bayer[] = {0, 1, 2, 1};
+    ASSERT(review(&s, REVIEW, f, 100, 164, not_bayer, c, &st) == BAD_FRAME);
     cfa[3] = 3;
     ASSERT(review(&s, REVIEW, f, 100, 164, cfa, c, &st) == BAD_FRAME);
     uint8_t luma[64 * 32];
@@ -142,7 +144,12 @@ static int sequences(void) {
     Driver io = rig_driver(&r);
     Settings s;
     defaults(&s);
+    ASSERT(possible(&s, &in) == CHOOSE_PROGRAM);
     s.v[PROGRAM] = INTERVAL;
+    ASSERT(start(&q, &s, &in, io, 0, 0) == BAD_GROUP);
+    r.fail_begin = true;
+    ASSERT(start(&q, &s, &in, io, 13, 0) == IO_ERROR && !q.running && !r.restores);
+    r.fail_begin = false;
     s.v[COUNT] = 2;
     s.v[DELAY] = 1;
     ASSERT(!start(&q, &s, &in, io, 17, UINT32_MAX - 499));
@@ -264,7 +271,7 @@ static int menu_tests(void) {
     ASSERT(a->in.mode == BLOCKED && a->settings.v[PROGRAM] == OFF);
     select_row(rows, PROGRAM, 1);
     select_row(rows, RUN, 1);
-    ASSERT(a->seq.status == WRONG_MODE && !a->seq.running);
+    ASSERT(a->seq.status == NO_BACKEND && !a->seq.running);
     Rig rig = {.tv = 112};
     Inputs input = ready();
     ASSERT(!t7_connect(0x432, 130, input, rig_driver(&rig)));

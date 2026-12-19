@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 from .dual import convert
+from .view import render
 from .examples import make_examples
 from .merge import merge, save_result
 
@@ -22,6 +23,14 @@ def main(argv=None):
     commands = p.add_subparsers(required=True, dest="cmd")
     ex = commands.add_parser("examples", help="create three synthetic input groups")
     ex.add_argument("dir", type=Path)
+    for cmd in ("preview", "review"):
+        x = commands.add_parser(cmd)
+        x.add_argument("photo", type=Path)
+        x.add_argument("-o", "--out", type=Path, required=True)
+        if cmd == "preview":
+            for opt in ("peak", "high", "low", "crop"):
+                x.add_argument("--" + opt, type=int, default=0)
+            x.add_argument("--false", action="store_true")
     for cmd in ("convert", "batch", "night", "hdr", "focus"):
         x = commands.add_parser(cmd)
         x.add_argument(
@@ -47,6 +56,18 @@ def main(argv=None):
             print(f"Created groups in {args.dir}")
             return 0
         except OSError as e:
+            print(e, file=sys.stderr)
+            return 1
+    if args.cmd in ("preview", "review"):
+        try:
+            opts = {
+                k: getattr(args, k, 0) for k in ("peak", "high", "low", "false", "crop")
+            }
+            print(
+                json.dumps(render(args.photo, args.out, args.cmd == "review", **opts))
+            )
+            return 0
+        except Exception as e:
             print(e, file=sys.stderr)
             return 1
     failed = 0

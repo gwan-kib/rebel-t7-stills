@@ -13,6 +13,7 @@ from companion.__main__ import main, load_group
 from companion.examples import make_examples
 from companion.merge import merge, photo, save_result, srgb
 from companion.files import output
+from companion.view import render, PALETTE
 
 
 class MergeTest(unittest.TestCase):
@@ -47,6 +48,24 @@ class MergeTest(unittest.TestCase):
         self.assertLess(
             float(abs(r.image[48:78, 68:90] - self.base[48:78, 68:90]).mean()), 0.03
         )
+
+    def test_preview_legend_and_protection(self):
+        path = self.read("night")[1][0]
+        original = path.read_bytes()
+        out = self.root / "preview.png"
+        self.assertEqual(
+            render(path, out, peak=48, high=245, low=12, crop=1, false=True)["plane"],
+            "preview luma",
+        )
+        with Image.open(out) as f:
+            image = np.array(f)
+        np.testing.assert_array_equal(image[-1, 20::58], PALETTE[1:6])
+        self.assertTrue((image[60, 96] == 255).all())
+        with self.assertRaises(FileExistsError):
+            render(path, out)
+        with self.assertRaises(ValueError):
+            render(path, out, low=220, high=150)
+        self.assertEqual(path.read_bytes(), original)
 
     def test_sharp_regions(self):
         r = self.error("focus")

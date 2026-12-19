@@ -135,6 +135,8 @@ static void update(struct menu_entry *entry, struct menu_display_info *info) {
             warning = BUSY;
         else if (!valid(&app.settings))
             warning = BAD_CONFIG;
+        else if (v[k] && app.in.mode == BLOCKED && (k <= PROGRAM || k == DIAG))
+            warning = NO_BACKEND;
         else if (v[k] && (k == HIST || k == CLIP) && app.in.mode != REVIEW)
             warning = NEED_RAW;
         else if (v[k] && k >= PEAK && k <= CROP && app.in.mode != LIVE)
@@ -156,9 +158,9 @@ static void update(struct menu_entry *entry, struct menu_display_info *info) {
         else if (!e.iso || !e.tv)
             MENU_SET_VALUE("? waiting");
         else if (e.tv == 12)
-            MENU_SET_VALUE("%u BULB", e.iso);
+            MENU_SET_VALUE("%s%u BULB", e.automatic ? "A" : "", e.iso);
         else if (e.tv < 70)
-            MENU_SET_VALUE("%u %u.%us", e.iso, n / 10, n % 10);
+            MENU_SET_VALUE("%s%u %u.%us", e.automatic ? "A" : "", e.iso, n / 10, n % 10);
         else
             MENU_SET_VALUE("%s%u 1/%u", e.automatic ? "A" : "", e.iso, n);
     } else if (k == HEALTH) {

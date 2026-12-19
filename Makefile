@@ -10,7 +10,7 @@ RAW := vendor/ml/modules/dual_iso
 all: host 2000D.110
 build:
 	mkdir -p $@
-host: build/contracts build/cr2hdr build/stilllab
+host: build/render build/contracts build/cr2hdr build/stilllab
 2000D.110: build/2000D.110.o
 build/2000D.110.o: $(CORE) $(HEADERS) | build
 	$(ARM) -r $(CORE) -o $@
@@ -42,3 +42,5 @@ raw-sanitize: | build
 bench: | build
 	$(CC) $(WARN) -O2 core/*.c tools/benchmark.c -o build/bench
 	timeout 15 ./build/bench
+build/render: tools/render.c $(CORE) $(HEADERS) | build
+	$(CC) $(WARN) -O2 core/*.c $< -o $@

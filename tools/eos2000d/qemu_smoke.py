@@ -19,7 +19,7 @@ STARTUP_110_PCS = (
     "0xFE0C3A6C", "0x00029898", "0xFE0C3B0C", "0x00005254", "0xFE129718",
 )
 # Canonical ROM1 startup literals and full copied-range hash, independently
-# recorded in docs/2000D-110/{startup-map,qemu}.md. No firmware bytes.
+# recorded in the source project (see docs/emulation.md and docs/reuse.md).
 RAM_COPY_110 = {
     "source": 0xFE9E9C48, "destination": 0x1900, "end": 0x4EA9C,
     "bss_end": 0x84D24,

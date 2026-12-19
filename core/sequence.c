@@ -17,13 +17,17 @@ static int frames(const int *v) {
 }
 
 static enum status check(const Settings *s, const Inputs *in, bool initial) {
-    if (!valid(s) || !s->v[PROGRAM])
+    if (!valid(s))
         return BAD_CONFIG;
+    if (!s->v[PROGRAM])
+        return CHOOSE_PROGRAM;
     const int *v = s->v;
     int p = v[PROGRAM];
     if (in->thermal_stop)
         return HOT;
-    if (in->mode == BLOCKED || (initial && in->mode == REVIEW))
+    if (in->mode == BLOCKED)
+        return NO_BACKEND;
+    if (initial && in->mode == REVIEW)
         return WRONG_MODE;
     if (!in->can_capture)
         return NO_BACKEND;

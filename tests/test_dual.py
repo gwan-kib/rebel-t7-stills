@@ -4,6 +4,7 @@ import unittest
 import hashlib
 
 from synthetic import sensor, cr2
+from companion.view import render
 from companion.dual import (
     pattern,
     neutral_from_gains,
@@ -104,7 +105,12 @@ class DualTest(unittest.TestCase):
         with rawpy.imread(str(src)) as r:
             np.testing.assert_array_equal(original, r.raw_image)
             self.assertEqual(pattern(r), "GBRG")
+            expected = r.raw_image_visible.size
         del original
+        counts = render(src, self.root / "review.png", raw=True)
+        self.assertEqual(counts["sites"], expected)
+        self.assertEqual(sum(map(sum, counts["bins_rgb"])), expected)
+        self.assertTrue((self.root / "review.png").read_bytes().startswith(b"\x89PNG"))
         self.assertIn("GBRG", convert(src, dst))
         self.assertEqual(hashlib.sha256(src.read_bytes()).digest(), before)
         with rawpy.imread(str(dst)) as r:

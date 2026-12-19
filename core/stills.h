@@ -45,7 +45,8 @@ enum status {
     NEED_RAW,
     HOT,
     NO_SIGNAL,
-    BAD_GROUP
+    BAD_GROUP,
+    CHOOSE_PROGRAM
 };
 enum colour { CLEAR, BLUE, CYAN, GREY, YELLOW, RED, GREEN, WHITE, BLACK };
 enum { BINS = 64, GRID = 16 * 12 };

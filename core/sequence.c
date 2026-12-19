@@ -27,7 +27,7 @@ static enum status check(const Settings *s, const Inputs *in, bool initial) {
         return HOT;
     if (in->mode == BLOCKED)
         return NO_BACKEND;
-    if (initial && in->mode == REVIEW)
+    if (in->mode != LIVE && in->mode != IDLE && (initial || in->mode != REVIEW))
         return WRONG_MODE;
     if (!in->can_capture)
         return NO_BACKEND;
@@ -58,7 +58,7 @@ static enum status check(const Settings *s, const Inputs *in, bool initial) {
             return NEED_RAW;
         if (in->htp)
             return HTP;
-        if (!in->metered || !e.iso || !e.tv || e.automatic)
+        if (!in->metered || !e.iso || e.tv < 16 || e.tv > 152 || e.automatic)
             return NO_SIGNAL;
         if (in->clipped)
             return HIGHLIGHTS;
@@ -145,10 +145,21 @@ enum status tick(Sequence *q, const Inputs *in, const Frame *f, uint32_t now) {
             return stop(q, TIMEOUT);
         return OK;
     }
+    // The first ready sample establishes a baseline. Events during a gap
+    // may already be stale and must never queue a trap release.
+    if (q->waiting)
+        q->prev_focus = in->focused;
     q->waiting = false;
-    if ((p == NIGHT || p == HDR || p == DUAL) &&
-        ((int)in->exposure.iso != q->base_iso || (p != HDR && (int)in->exposure.tv != q->base_tv)))
-        return stop(q, NO_SIGNAL);
+    if (p == NIGHT || p == HDR || p == DUAL) {
+        // Drivers may restore Tv after each frame or leave the previous
+        // acknowledged bracket setting in place. Reject unrelated changes.
+        int previous = q->base_tv;
+        if (p == HDR && q->done)
+            previous -= 8 * (q->done - 1 - q->count / 2) * v[EV];
+        int tv = (int)in->exposure.tv;
+        if ((int)in->exposure.iso != q->base_iso || (tv != q->base_tv && tv != previous))
+            return stop(q, NO_SIGNAL);
+    }
     bool triggered = true;
     if (p == MOTION) {
         if (!f || !preview_ok(*f) || f->w < 32 || f->h < 24)

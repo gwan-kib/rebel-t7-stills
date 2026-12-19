@@ -47,7 +47,7 @@ const char *reason(enum status s) {
                                       "Invalid frame or canvas",
                                       "RAW required",
                                       "Stopped by thermal protection",
-                                      "Missing exposure or metering",
+                                      "Check shutter, ISO and metering",
                                       "Missing group ID",
                                       "Select a sequence first"};
     return (unsigned)s < sizeof msg / sizeof *msg ? msg[s] : "Unknown error";

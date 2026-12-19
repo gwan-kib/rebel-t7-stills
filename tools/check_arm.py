@@ -124,7 +124,7 @@ def execute():
     )
     for image, source, expected in (
         ("target-test", "target", 68),
-        ("arm-test", "contracts", 198),
+        ("arm-test", "contracts", 224),
     ):
         path = Path("build") / (image + ".elf")
         with path.open("rb") as stream:

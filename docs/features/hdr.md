@@ -30,13 +30,13 @@ Expect −2, 0 and +2 EV requests in one group, then a restore. The example uses
 
 ## How it works
 
-The engine checks the entire symmetric Tv span and starts with the shortest exposure. The desktop aligns to zero EV, compensates each stop, favours midtones, rejects clipped contributors and masks movement using a blurred exposure prediction. A frame above 50% mask coverage is rejected. A smooth shoulder above linear 0.5 compresses highlights into a display TIFF.
+The engine checks the entire symmetric Tv span and starts with the shortest exposure. Before each release it checks that ISO is unchanged and Tv is either the saved starting value or the previous requested step. An unrelated change ends the bracket and invokes restoration. The desktop aligns to zero EV, compensates each stop, favours midtones, rejects clipped contributors and masks movement using a blurred exposure prediction. A frame above 50% mask coverage is rejected. A smooth shoulder above linear 0.5 compresses highlights into a display TIFF.
 
 One ready tick per request. Shutter and write times dominate on a future backend. The 24 MP three-frame synthetic merge took 8.41 s and 2,680 MiB peak here.
 
 ## Evidence and limitations
 
-Tests verified ordered offsets, out-of-range refusal, mid-run full storage and shutter restoration. Synthetic highlights retained more variation with fewer saturated pixels. A moving patch was suppressed. Large-image shifts were within three pixels.
+Tests verified ordered offsets including a five-frame ±4 EV span, recognition of a previous step, refusal of an unrelated shutter change, out-of-range refusal, mid-run full storage and shutter restoration. Synthetic highlights retained more variation with fewer saturated pixels. A moving patch was suppressed. Large-image shifts were within three pixels.
 
 The result is a tone-mapped sRGB image. Severe clipping, nonlinear JPEG curves, inconsistent WB and motion in fully clipped regions can defeat alignment or ghost rejection. Check the report and compare originals.
 

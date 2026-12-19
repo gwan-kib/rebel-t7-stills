@@ -262,6 +262,63 @@ static int sequences(void) {
     ASSERT(start(&q, &s, &in, io, 13, 0) == RESTORE_ERROR);
     return 0;
 }
+static int readiness_tests(void) {
+    Inputs in = ready();
+    Sequence q = {0};
+    Rig r = {.tv = 112};
+    Driver io = rig_driver(&r);
+    Settings s;
+    defaults(&s);
+    s.v[PROGRAM] = TRAP;
+    s.v[COUNT] = 1;
+    // A confirmation acquired while the shutter is unavailable must not
+    // turn into a late release. Re-arm from the first *ready* observation.
+    for (int review = 0; review < 2; review++) {
+        in = ready();
+        ASSERT(!start(&q, &s, &in, io, 20 + review, 0));
+        in.ready = review;
+        in.mode = review ? REVIEW : LIVE;
+        in.focused = true;
+        ASSERT(!tick(&q, &in, NULL, 10) && q.waiting && !r.count);
+        in.ready = true;
+        in.mode = LIVE;
+        ASSERT(!tick(&q, &in, NULL, 2000) && !r.count && q.running);
+        in.focused = false;
+        ASSERT(!tick(&q, &in, NULL, 2010) && !r.count);
+        in.focused = true;
+        ASSERT(!tick(&q, &in, NULL, 2020) && r.count == 1 && !q.running);
+    }
+    in = ready();
+    in.mode = (enum mode)99;
+    s.v[PROGRAM] = INTERVAL;
+    ASSERT(possible(&s, &in) == WRONG_MODE);
+    in = ready();
+    ASSERT(!start(&q, &s, &in, io, 22, 0));
+    in.mode = (enum mode)99;
+    ASSERT(tick(&q, &in, NULL, 10) == WRONG_MODE && !r.count && !q.running);
+    s.v[PROGRAM] = HDR;
+    in = ready();
+    ASSERT(!start(&q, &s, &in, io, 23, 0));
+    in.exposure.tv = 120;
+    ASSERT(tick(&q, &in, NULL, 10) == NO_SIGNAL && !r.count && r.tv == 112);
+    in = ready();
+    s.v[HDR_N] = 5;
+    s.v[EV] = 2;
+    ASSERT(!start(&q, &s, &in, io, 24, 0));
+    for (int n = 0; n < 5; n++) {
+        ASSERT(!tick(&q, &in, NULL, n * 10) && r.count == n + 1 && r.shots[n].ev == (n - 2) * 2);
+        in.exposure.tv = r.tv;
+    }
+    ASSERT(!q.running && r.tv == 112);
+    ASSERT(!start(&q, &s, &in, io, 25, 0));
+    ASSERT(!tick(&q, &in, NULL, 0) && r.tv == 144);
+    in.exposure.tv = 120;
+    ASSERT(tick(&q, &in, NULL, 10) == NO_SIGNAL && r.count == 1 && r.tv == 112);
+    s.v[PROGRAM] = DUAL;
+    in.exposure.tv = 12;
+    ASSERT(possible(&s, &in) == NO_SIGNAL);
+    return 0;
+}
 static int menu_tests(void) {
     matched = 0;
     ASSERT(__module_info_t7still.init() != 0 && !added);
@@ -322,6 +379,7 @@ int contracts(void) {
     CHECK_FN(packing);
     CHECK_FN(images);
     CHECK_FN(sequences);
+    CHECK_FN(readiness_tests);
     CHECK_FN(menu_tests);
     return 0;
 }

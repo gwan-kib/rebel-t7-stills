@@ -29,13 +29,13 @@ The held confirmation produces no extra exposure. Loss and reacquisition allow t
 
 ## How it works
 
-Snapshot the initial confirmation state. Only a false-to-true edge outside cooldown requests release. Recheck capability on every poll. The module never drives the lens for trap focus.
+Snapshot the initial confirmation state. Only a false-to-true edge outside cooldown requests release. After a busy or review gap the first ready sample resets the baseline. A confirmation held through the gap cannot cause a delayed release. Recheck capability on every poll. The module never drives the lens for trap focus.
 
 O(1) per event. Quantization equals the input polling interval and a brief confirmation can be missed. No physical latency is measured.
 
 ## Evidence and limitations
 
-C tests reject missing confirmation, check held-focus suppression and re-arm after a falling edge. Synthetic lab tests exercise count and completion.
+C tests reject missing confirmation, check held-focus suppression, discard stale confirmations across busy and review periods and re-arm after a falling edge. Synthetic lab tests exercise count and completion.
 
 A continuously confirmed initial state waits for a new edge. A visible Canon focus indication alone cannot establish compatibility. See the lens guide. All real lenses remain unqualified.
 

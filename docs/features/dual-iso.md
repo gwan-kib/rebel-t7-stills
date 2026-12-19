@@ -6,7 +6,7 @@ Plan an alternating-gain RAW exposure to retain highlights in the low-gain rows 
 
 ## Controls and defaults
 
-`PROGRAM 7` requests one shot. `GAIN` 0 auto (default), 1 for 200, 2 for 400, 3 for 800 or 4 for 1600. Base ISO must be fixed 100, 200 or 400. The selected recovery must be higher. Requires RAW, metering, known exposure, highlight headroom and Highlight Tone Priority off.
+`PROGRAM 7` requests one shot. `GAIN` 0 auto (default), 1 for 200, 2 for 400, 3 for 800 or 4 for 1600. Base ISO must be fixed 100, 200 or 400. The selected recovery must be higher. Requires RAW, metering, a timed shutter (Tv code 16–152, Bulb excluded), highlight headroom and Highlight Tone Priority off.
 
 ## Try it
 
@@ -23,7 +23,7 @@ At the lab base of 100, expect one request with recovery 800 and a second group 
 
 ## How it works
 
-Auto aims three stops above base and caps at 1600. Thus 100 → 800, 200 → 1600 and 400 → 1600. This is automatic recovery selection with known base ISO. A clipped meter signal, unknown exposure, unsupported pair or HTP blocks the request. The simulated driver restores its original alternate gain.
+Auto aims three stops above base and caps at 1600. Thus 100 → 800, 200 → 1600 and 400 → 1600. This is automatic recovery selection with known base ISO. A clipped meter signal, unknown exposure, unsupported pair, Bulb or HTP blocks the request. The simulated driver restores its original alternate gain.
 
 O(1) policy and one acknowledged release. No verified timing or dynamic-range gain on the camera. Offline reconstruction is a separate full-frame pass.
 

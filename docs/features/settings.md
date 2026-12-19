@@ -1,0 +1,49 @@
+# Preferences and card settings
+
+**Module and simulation.** Physical camera operation is blocked. No body key assignment or first-start procedure is proposed.
+
+Keep a useful combination of overlays or timing options between lab sessions without resuming a sequence.
+
+## Controls and defaults
+
+`save` writes `t7still.cfg` in the current lab directory. Start the lab in that same directory to read it. Each `t7.ID = integer` follows the range and step shown in the relevant guide. Missing file means defaults. No save is automatic in the lab.
+
+## Try it
+
+From a [built checkout](../building.md) start `build/stilllab` in a fresh writable directory using the [lab instructions](../README.md). Type the following commands. `quit` ends the session.
+
+```lab
+set CROP 2
+set PERIOD 8
+set PROGRAM 1
+save
+show
+```
+
+Reopen in the same directory and issue `show`. Expect square guides and 8 seconds with no spontaneous release.
+
+## How it works
+
+Upstream ML module configuration descriptors point to all 23 preferences. No clock, group state or armed bit is persisted. The host validates a temporary set before applying it and writes an exclusive temporary file before renaming it over its previous lab config. The target delegates storage to the absent ML host.
+
+O(23) values on save and fixed working space. Under 1 KiB of text for normal values. Actual card write time and atomicity are unknown.
+
+## Evidence and limitations
+
+Host tests save, reload and render using persisted values, reject negative periods and invalid HDR counts and confirm no armed state. Both C builds check descriptor pointers and boundary values.
+
+A leftover `t7still.new`, read-only folder or full disk can prevent saving. Use a new local directory and preserve any broken file separately. No real card persistence was exercised.
+
+### Turn it off
+
+Enter `reset` then `save` when idle. A separate empty directory also starts with defaults.
+
+## Source
+
+- [core/settings.c](../../core/settings.c)
+- [core/options.inc](../../core/options.inc)
+- [platform/2000D.110/module.c](../../platform/2000D.110/module.c)
+- [tools/stilllab.c](../../tools/stilllab.c)
+- [tests/test_lab.py](../../tests/test_lab.py)
+
+[Guide index](../README.md) · [Test results](../testing.md) · [Readiness](../status.md)

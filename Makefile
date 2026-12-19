@@ -31,7 +31,7 @@ test: host
 	timeout 10 ./build/contracts
 	timeout 60 $(PY) -m unittest discover -s tools/eos2000d -t .
 	timeout 180 $(PY) -m unittest discover -s tests
-check: test arm-test sanitize raw-sanitize evidence
+check: test arm-test sanitize raw-sanitize evidence docs-test
 .PHONY: evidence
 evidence:
 	timeout 10 $(PY) tools/check_evidence.py
@@ -53,3 +53,8 @@ build/render: tools/render.c $(CORE) $(HEADERS) | build
 .PHONY: bench-photos
 bench-photos:
 	for kind in night focus hdr correlated; do timeout 240 $(PY) tools/bench_photos.py $$kind || exit 1; done
+.PHONY: docs-test examples-test
+docs-test: host
+	timeout 45 $(PY) tools/check_docs.py
+examples-test: host
+	timeout 300 $(PY) tools/check_examples.py

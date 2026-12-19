@@ -1,0 +1,55 @@
+# Automatic HDR bracket and merge
+
+**Module and simulation.** Physical camera operation is blocked. No body key assignment or first-start procedure is proposed. The separate desktop operation works on copies.
+
+Hold aperture and ISO steady, vary shutter speed and combine a high-contrast scene. The bracket runs only with a simulated camera. You can merge existing photos now.
+
+## Controls and defaults
+
+`PROGRAM 5`. `EV` 1 or 2 stops, default 1. `HDR_N` 3 or 5 shots, default 3. Requires manual exposure and known shutter limits. For desktop supply 2–40 distinct files with unique relative `--ev` values in −6 to +6 including zero.
+
+## Try it
+
+From a [built checkout](../building.md) start `build/stilllab` in a fresh writable directory using the [lab instructions](../README.md). Type the following commands. `quit` ends the session.
+
+```lab
+set PROGRAM 5
+set EV 2
+run
+tick 1000
+tick 1000
+```
+
+Run this from the project root after `python3 -m companion examples build/samples` has generated the [sample inputs](../companion.md). Use a new output name on subsequent runs.
+
+```sh
+python3 -m companion hdr build/samples/hdr-*.png --ev=-2,0,2 -o build/window.tif
+```
+
+Expect −2, 0 and +2 EV requests in one group, then a restore. The example uses the same relative stops.
+
+## How it works
+
+The engine checks the entire symmetric Tv span and starts with the shortest exposure. The desktop aligns to zero EV, compensates each stop, favours midtones, rejects clipped contributors and masks movement using a blurred exposure prediction. A frame above 50% mask coverage is rejected. A smooth shoulder above linear 0.5 compresses highlights into a display TIFF.
+
+One ready tick per request. Shutter and write times dominate on a future backend. The 24 MP three-frame synthetic merge took 8.41 s and 2,680 MiB peak here.
+
+## Evidence and limitations
+
+Tests verified ordered offsets, out-of-range refusal, mid-run full storage and shutter restoration. Synthetic highlights retained more variation with fewer saturated pixels. A moving patch was suppressed. Large-image shifts were within three pixels.
+
+The result is a tone-mapped sRGB image. Severe clipping, nonlinear JPEG curves, inconsistent WB and motion in fully clipped regions can defeat alignment or ghost rejection. Check the report and compare originals.
+
+### Turn it off
+
+Use `cancel` then `set PROGRAM 0`. Desktop merges leave all exposures on disk.
+
+## Source
+
+- [core/sequence.c](../../core/sequence.c)
+- [companion/merge.py](../../companion/merge.py)
+- [tests/contracts.c](../../tests/contracts.c)
+- [tests/test_merge.py](../../tests/test_merge.py)
+- [tools/bench_photos.py](../../tools/bench_photos.py)
+
+[Guide index](../README.md) · [Test results](../testing.md) · [Readiness](../status.md)

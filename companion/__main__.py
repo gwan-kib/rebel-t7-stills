@@ -1,0 +1,77 @@
+"""Local processing. Every input is read-only and each destination must be new."""
+
+import argparse
+import json
+from pathlib import Path
+import sys
+
+from .dual import convert
+from .examples import make_examples
+from .merge import merge, save_result
+
+
+def load_group(path):
+    doc = json.loads(path.read_text())
+    if not isinstance(doc, dict) or not isinstance(doc.get("files"), list):
+        raise ValueError("Expected a JSON group with files")
+    return doc["kind"], [path.parent / name for name in doc["files"]], doc.get("ev")
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__)
+    commands = p.add_subparsers(required=True, dest="cmd")
+    ex = commands.add_parser("examples", help="create three synthetic input groups")
+    ex.add_argument("dir", type=Path)
+    for cmd in ("convert", "batch", "night", "hdr", "focus"):
+        x = commands.add_parser(cmd)
+        x.add_argument(
+            "files", type=Path, nargs="+", help="CR2 files, group JSONs or photos"
+        )
+        x.add_argument(
+            "-o",
+            "--out",
+            required=True,
+            type=Path,
+            help="new file for one merge, directory for convert or batch",
+        )
+        if cmd == "hdr":
+            x.add_argument(
+                "--ev",
+                required=True,
+                help="ordered stops including 0, e.g. --ev=-2,0,2",
+            )
+    args = p.parse_args(None if argv is None else list(map(str, argv)))
+    if args.cmd == "examples":
+        try:
+            make_examples(args.dir)
+            print(f"Created groups in {args.dir}")
+            return 0
+        except OSError as e:
+            print(e, file=sys.stderr)
+            return 1
+    failed = 0
+    jobs = args.files if args.cmd in ("convert", "batch") else [None]
+    for path in jobs:
+        try:
+            if args.cmd == "convert":
+                print(f"{path.name}: {convert(path,args.out/(path.stem+'.DNG'))}")
+                continue
+            if args.cmd == "batch":
+                kind, paths, ev = load_group(path)
+                dest = args.out / (path.stem + ".tif")
+            else:
+                kind, paths, dest = args.cmd, args.files, args.out
+                ev = [float(x) for x in args.ev.split(",")] if kind == "hdr" else None
+            if dest.suffix.lower() not in (".tif", ".tiff"):
+                raise ValueError("Choose a new .tif or .tiff output")
+            result = merge(kind, paths, ev)
+            save_result(result, dest)
+            print(f"{dest}: {json.dumps(result.report)}")
+        except Exception as exc:
+            failed += 1
+            print(f"{path or args.cmd}: {type(exc).__name__}: {exc}", file=sys.stderr)
+    return int(failed != 0)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,6 +1,7 @@
 """Local processing. Every input is read-only and each destination must be new."""
 
 import argparse
+import os
 import json
 from pathlib import Path
 import sys
@@ -8,7 +9,8 @@ import sys
 from .dual import convert
 from .view import render
 from .examples import make_examples
-from .merge import merge, save_result
+from .merge import merge, save_result, validate_group
+from .files import output
 
 
 def load_group(path):
@@ -18,11 +20,32 @@ def load_group(path):
     return doc["kind"], [path.parent / name for name in doc["files"]], doc.get("ev")
 
 
+def save_group(dest, kind, paths, ev):
+    if dest.suffix.lower() != ".json":
+        raise ValueError("Use a new .json group")
+    files, stops, _ = validate_group(kind, paths, ev)
+    names = [os.path.relpath(f, dest.parent.resolve()) for f in files]
+    group = dict(kind=kind, files=names)
+    if kind == "hdr":
+        group["ev"] = stops
+    with output(dest) as tmp:
+        tmp.write_text(json.dumps(group, indent=2) + "\n")
+        if json.loads(tmp.read_text()) != group:
+            raise ValueError("Group write failed")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
     commands = p.add_subparsers(required=True, dest="cmd")
     ex = commands.add_parser("examples", help="create three synthetic input groups")
     ex.add_argument("dir", type=Path)
+    group = commands.add_parser(
+        "group", help="save an ordered batch manifest without moving photos"
+    )
+    group.add_argument("kind", choices=["hdr", "focus", "night"])
+    group.add_argument("files", nargs="+", type=Path)
+    group.add_argument("-o", "--out", type=Path, required=True)
+    group.add_argument("--ev", help="ordered EV values, HDR only")
     for cmd in ("preview", "review"):
         x = commands.add_parser(cmd)
         x.add_argument("photo", type=Path)
@@ -82,7 +105,15 @@ def main(argv=None):
                 dest = args.out / (path.stem + ".tif")
             else:
                 kind, paths, dest = args.cmd, args.files, args.out
-                ev = [float(x) for x in args.ev.split(",")] if kind == "hdr" else None
+                ev = (
+                    [float(x) for x in args.ev.split(",")]
+                    if getattr(args, "ev", None) is not None
+                    else None
+                )
+            if args.cmd == "group":
+                save_group(dest, args.kind, paths, ev)
+                print(f"Grouped {len(paths)} files in {dest}")
+                continue
             if dest.suffix.lower() not in (".tif", ".tiff"):
                 raise ValueError("Choose a new .tif or .tiff output")
             result = merge(kind, paths, ev)

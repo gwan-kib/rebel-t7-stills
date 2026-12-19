@@ -102,6 +102,20 @@ class MergeTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             merge("night", [paths[0], other])
 
+    def test_write_groups_and_move_together(self):
+        kind, paths, ev = self.read("hdr")
+        dest = self.src / "nested" / "set.json"
+        args = ["group", kind, *paths, "--ev=-2,0,2", "-o", dest]
+        self.assertEqual(main(args), 0)
+        self.assertEqual(main(args), 1)
+        self.assertEqual(main(["group", "night", paths[0], paths[0], "-o", dest]), 1)
+        moved = self.root / "moved"
+        self.src.rename(moved)
+        group = moved / "nested" / "set.json"
+        self.assertEqual(load_group(group)[2], ev)
+        self.assertEqual(main(["batch", group, "-o", moved]), 0)
+        self.assertTrue((moved / "set.tif").is_file())
+
     def test_batch_continues_and_preserves_sources(self):
         def hashes():
             return [

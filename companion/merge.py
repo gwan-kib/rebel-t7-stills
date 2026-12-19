@@ -130,12 +130,14 @@ class Result:
     report: dict
 
 
-def merge(kind, paths, ev=None):
+def validate_group(kind, paths, ev=None):
     """Exposure offsets are in stops relative to the nominal 0 EV frame."""
     if kind not in ("night", "focus", "hdr") or not 2 <= len(paths) <= 40:
         raise ValueError("Expected 2 to 40 photos and night, focus or hdr")
     files = [Path(p).resolve(strict=True) for p in paths]
-    if len(set(files)) != len(files):
+    if not all(f.is_file() for f in files):
+        raise ValueError("Group requires regular files")
+    if len({(p.stat().st_dev, p.stat().st_ino) for p in files}) != len(files):
         raise ValueError("Duplicate frame")
     if kind == "hdr":
         if (
@@ -155,6 +157,11 @@ def merge(kind, paths, ev=None):
             raise ValueError("EVs only apply to HDR")
         ev = [0] * len(files)
         ref_index = 0
+    return files, ev, ref_index
+
+
+def merge(kind, paths, ev=None):
+    files, ev, ref_index = validate_group(kind, paths, ev)
     ref = photo(files[ref_index])
     h, w = ref.shape[:2]
     if min(h, w) < 32 or max(h, w) > 8192 or w * h > 32_000_000:
@@ -247,5 +254,6 @@ def save_result(result, dest):
                 tf.pages[0].shape != data.shape
                 or tf.pages[0].dtype != np.uint16
                 or (json.loads(tf.pages[0].description) != result.report)
+                or not np.array_equal(tf.pages[0].asarray(), data)
             ):
                 raise ValueError("Invalid result TIFF")

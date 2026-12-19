@@ -1,6 +1,13 @@
 name: Pinned QEMU source build
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/qemu-source-build.yml'
+      - 'tools/eos2000d/**'
+      - 'vendor/qemu/**'
+      - 'tools/check_mreq.py'
   pull_request:
     branches:
       - main
@@ -25,11 +32,14 @@ jobs:
     steps:
       - name: Check out port tooling
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
 
       - name: Check out pinned qemu-eos
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: reticulatedpines/qemu-eos
+          persist-credentials: false
           ref: 4b667a1d3c08ab7a55835d15ddbd884fa754946d
           path: work/qemu-source
 
@@ -37,6 +47,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: qemu/dtc
+          persist-credentials: false
           ref: 88f18909db731a627456f26d779445f84e449536
           path: work/dtc-source
 
@@ -44,6 +55,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           repository: qemu/keycodemapdb
+          persist-credentials: false
           ref: 6b3d716e2b6472eb7189d3220552280ef3d832ce
           path: work/keycodemapdb-source
 

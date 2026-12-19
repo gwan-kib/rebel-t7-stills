@@ -8,6 +8,13 @@ on:
       - 'tools/eos2000d/**'
       - 'vendor/qemu/**'
       - 'tools/check_mreq.py'
+      - 'tools/check_arm.py'
+      - 'tests/arm_start.S'
+      - 'tests/*.c'
+      - 'tests/rig.h'
+      - 'platform/2000D.110/**'
+      - 'core/**'
+      - 'Makefile'
   pull_request:
     branches:
       - main
@@ -94,7 +101,8 @@ jobs:
           arm-softmmu/qemu-system-arm --version
           arm-softmmu/qemu-system-arm -machine help | grep -F "2000D"
 
-      - name: Check real debugger transport without Canon firmware
+      - name: Run transport tests and both standalone ARM images without Canon firmware
         run: |
-          QEMU_DEBUGGER_TEST_BINARY="$PWD/work/qemu-build/arm-softmmu/qemu-system-arm" \
-            python3 -m unittest tools.eos2000d.integration -v
+          grep -E '^(ziglang|pyelftools)==' requirements-dev.txt > work/cross.txt
+          python3 -m pip install --only-binary=:all: -r work/cross.txt
+          QEMU_DEBUGGER_TEST_BINARY="$PWD/work/qemu-build/arm-softmmu/qemu-system-arm" make qemu-test

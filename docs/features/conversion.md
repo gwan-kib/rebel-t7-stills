@@ -38,6 +38,8 @@ One process per source. Multiple O(pixels) arrays, including 20-bit intermediate
 
 The matrix matches the pinned LibRaw EOS 1500D entry. Tests verify exact coefficients, D65 illuminant, RGGB and GBRG tags, known channel ratios within 0.04, low residual row bands and mean RGB differences below two 8-bit levels across phases. LibRaw reopened the full synthetic output. Four gain cases passed sanitizers.
 
+An additional [eight-patch test](../../tests/test_dual.py) generates two noisy 2 EV mosaics from specified linear sRGB colours, the D65 XYZ transform and a separate copy of the published coefficients. After reconstruction and DNG export, LibRaw renders them to linear sRGB. One grey patch sets overall brightness. No per-channel fit is allowed. The largest absolute error across the patch medians on a 0–1 scale was 0.000221 for RGGB and 0.000268 for GBRG. The acceptance bound is 0.003. This checks the direction of the colour transform, channel order and neutral encoding under the assumed matrix. It cannot establish whether the matrix matches an individual sensor.
+
 No authentic T7 Dual ISO frame or neutral chart was available. D65 is the fallback when WB is invalid. Very dark frames can skip, repetitive rows can mislead the detector and chroma or resolution loss can remain. Do not force an inconclusive result. File metadata beyond colour, model and orientation is intentionally limited.
 
 ### Turn it off

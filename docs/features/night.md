@@ -30,13 +30,13 @@ Expect three simulated requests with zero EV offset and one restore. The separat
 
 ## How it works
 
-The engine verifies stable ISO and shutter between requests. Desktop registration shares HDR alignment. A blurred luminance difference above max(0.033, 10% of reference) masks moving areas. A 5 × 5 maximum filter expands the mask. Over 25% masked or a weak match rejects the candidate. Average accepted linear RGB. When only the reference survives the report says `single frame preferred`.
+The engine verifies stable ISO and shutter between requests. Desktop registration shares HDR alignment. A blurred luminance difference above max(0.033, 10% of reference) masks moving areas. An additional test on each linear RGB channel masks a blurred difference above 0.095 + 0.18 × predicted channel value. This catches a colour change at constant brightness. A 5 × 5 maximum filter expands the mask. Over 25% masked or a weak match rejects the candidate. Average accepted linear RGB. When only the reference survives the report says `single frame preferred`.
 
-One exposure per ready poll. Independent random noise ideally falls by about the square root of the accepted count. Six 24 MP synthetic frames took 9.59 s and 2,845 MiB peak on this host.
+One exposure per ready poll. Independent random noise ideally falls by about the square root of the accepted count. Six 24 MP synthetic frames took 14.26 s and 2,712 MiB peak on this host.
 
 ## Evidence and limitations
 
-The seeded six-frame case reduced interior linear-RGB RMSE from 0.047938 to 0.019950 and masked the moving patch. A 24 MP burst matched shifts within one pixel. Correlated enlarged noise rejected all five extra frames.
+The seeded six-frame case reduced interior linear-RGB RMSE from 0.047938 to 0.019950 and masked the moving patch. An equal-brightness red object moving over green left the reference patch within 0.001 per channel. A 24 MP burst matched shifts within one pixel. Correlated enlarged noise rejected all five extra frames.
 
 Fix white balance and framing. Lighting changes, large moving subjects and structured noise can favour one frame. The first image anchors the decision, so place the strongest one first. This is a burst of stills with no temporal recording.
 

@@ -20,6 +20,57 @@ def sensor(h=514, w=768, cfa="GBRG", gain=4):
     return data
 
 
+def colour_chart(cfa):
+    """An eight-patch linear sRGB scene under D65 in a noisy, 2 EV mosaic.
+
+    Simulate camera responses using the pinned LibRaw coefficients, kept
+    independent of the writer. This tests the transform in both directions,
+    without treating a generated chart as measured sensor calibration.
+    """
+    rgb = np.array(
+        [
+            [0.55, 0.55, 0.55],
+            [0.70, 0.18, 0.15],
+            [0.12, 0.59, 0.17],
+            [0.11, 0.17, 0.70],
+            [0.45, 0.30, 0.15],
+            [0.1, 0.49, 0.53],
+            [0.45, 0.16, 0.48],
+            [0.27, 0.27, 0.27],
+        ]
+    )
+    xyz = (
+        rgb
+        @ np.array(
+            [
+                [0.4124564, 0.3575761, 0.1804375],
+                [0.2126729, 0.7151522, 0.072175],
+                [0.0193339, 0.119192, 0.9503041],
+            ]
+        ).T
+    )
+    camera = (
+        xyz
+        @ np.array(
+            [
+                [0.8300, -0.2110, -0.1120],
+                [-0.4917, 1.2694, 0.2482],
+                [-0.0938, 0.2141, 0.5666],
+            ]
+        ).T
+    )
+    data = sensor(cfa=cfa)
+    y, x = np.indices(data.shape)
+    cells = np.array(["RGB".index(c) for c in cfa])[2 * (y % 2) + x % 2]
+    for i, patch in enumerate(camera):
+        m = (x >= 100 + i * 80) & (x < 180 + i * 80) & (y >= 120) & (y < 380)
+        light = patch[cells[m]] * np.where(y[m] % 4 < 2, 4, 1)
+        data[m] = np.rint(
+            2048 + 3000 * light + np.random.default_rng(i).normal(0, 5, light.shape)
+        )
+    return data, rgb
+
+
 def cr2(data):
     """Minimal CR2 container with a synthetic single-component lossless JPEG.
     FF fill before SOS accommodates LibRaw's non-DNG SOF3 reader.

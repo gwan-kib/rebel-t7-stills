@@ -71,7 +71,7 @@ def overlap(shape, dy, dx):
 
 
 def registration(ref, other, offset=0):
-    """Propose translations at three spectral weightings and refine accepted peaks."""
+    """Propose translations at two spectral weightings and refine accepted peaks."""
     h, w = ref.shape
     # Complementary focus planes may share little fine detail. Score peaks
     # from two resolutions and two degrees of phase whitening on one grid.
@@ -166,6 +166,30 @@ def weight(level, kind):
     return np.ones_like(level)
 
 
+def moving_pixels(kind, original, candidate, ref_rgb, src_rgb, scale):
+    """Compare exposure-matched luminance and colour without blurring saved pixels."""
+    expected = np.clip(original / scale, 0.0, 1.0)
+    diff = abs(nd.gaussian_filter(candidate - expected, 1.25))
+    if kind == "night":
+        mask = diff > np.maximum(0.033, original * 0.10)
+    else:
+        # A clipped red channel, for example, can hide under midtone luma.
+        # In that case compare only the remaining measurable channels.
+        measurable = (original > 0.012) & (np.max(ref_rgb, axis=2) < 0.965)
+        mask = (diff > 0.055 + 0.12 * expected) & measurable
+    # Equal-luminance objects can still differ in colour. Use a higher
+    # threshold for individual, noisier channels. Process one at a time.
+    for ch in range(3):
+        ref = ref_rgb[..., ch]
+        estimated = np.clip(ref / scale, 0.0, 1.0)
+        delta = src_rgb[..., ch] - estimated
+        if kind == "hdr":
+            delta[(ref < 0.012) | (ref >= 0.965)] = 0
+        change = abs(nd.gaussian_filter(delta, 1.25))
+        mask |= change > (0.095 + 0.18 * estimated)
+    return nd.maximum_filter(mask, size=5)
+
+
 @dataclass
 class Result:
     image: np.ndarray
@@ -185,10 +209,7 @@ def validate_group(kind, paths, ev=None):
         if (
             ev is None
             or len(ev) != len(files)
-            or not all(
-                isinstance(x, (int, float)) and np.isfinite(x) and abs(x) <= 6
-                for x in ev
-            )
+            or not all(type(x) in (int, float) and -6 <= x <= 6 for x in ev)
             or len(set(ev)) != len(files)
             or 0 not in ev
         ):
@@ -210,6 +231,9 @@ def merge(kind, paths, ev=None):
         raise ValueError("Expected 32 px minimum and at most 32 MP / 8192 px per side")
     base = luminance(ref)
     weights = np.maximum(weight(base, kind), 1e-11 if kind == "focus" else 0.001)
+    if kind == "hdr":
+        # Leave only a fallback contribution when any reference channel clips.
+        weights[np.max(ref, axis=2) >= 0.995] = 0.001
     combined = ref * weights[..., None]
     used = 1
     audit = []
@@ -233,20 +257,9 @@ def merge(kind, paths, ev=None):
         wgt = weight(signal, kind)
         scale = 2.0 ** (-ev[i])
         if kind in ("hdr", "night"):
-            # Blur only to make the decision. The accepted RGB pixels stay sharp.
-            # Compare with a clipped prediction, so blown highlights can be recovered.
-            expected = np.clip(original / scale, 0.0, 1.0)
-            diff = abs(nd.gaussian_filter(signal - expected, 1.25))
-            if kind == "night":
-                mask = diff > np.maximum(0.033, original * 0.10)
-            else:
-                mask = (
-                    (diff > 0.055 + 0.12 * expected)
-                    & (original < 0.965)
-                    & (original > 0.012)
-                )
+            mask = moving_pixels(kind, original, signal, ref[target], src, scale)
+            if kind == "hdr":
                 wgt[np.max(src, axis=2) >= 0.995] = 0
-            mask = nd.maximum_filter(mask, size=5)
             moved = float(mask.mean())
             item["masked_fraction"] = round(moved, 5)
             if moved > (0.25 if kind == "night" else 0.50):

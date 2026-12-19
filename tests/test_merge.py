@@ -85,7 +85,15 @@ class MergeTest(unittest.TestCase):
         a, b = photo(paths[1])[bright], r.image[bright]
         self.assertGreater(np.std(b), np.std(a))
         self.assertLess((b >= 0.999).mean(), (a >= 0.999).mean())
-        for bad in [None, [0], [0, 0, 1], [-1, 1, 2], [0, np.nan, 2]]:
+        for bad in [
+            None,
+            [0],
+            [0, 0, 1],
+            [-1, 1, 2],
+            [0, np.nan, 2],
+            [False, 1, 2],
+            [0, 1, 10**400],
+        ]:
             with self.assertRaises(ValueError):
                 merge(kind, paths, bad)
 
@@ -101,6 +109,40 @@ class MergeTest(unittest.TestCase):
         Image.fromarray(np.zeros((32, 48, 3), np.uint8)).save(other)
         with self.assertRaises(ValueError):
             merge("night", [paths[0], other])
+
+    def test_same_luminance_motion(self):
+        # A moving red object replaces a green one at equal linear luminance.
+        ref = self.base.copy()
+        ref[45:110, 90:153] = [0.1, 0.37, 0.08]
+        other = ref.copy()
+        other[45:110, 90:153] = [0.9, 0.37 - 0.8 * 0.2126 / 0.7152, 0.08]
+        roi = np.s_[60:94, 101:142]
+        for kind, stops in (("night", None), ("hdr", [0, -1])):
+            paths = [self.root / f"{kind}-{i}.tif" for i in range(2)]
+            for i, frame in enumerate((ref, other)):
+                gain = 2.0 ** stops[i] if stops else 1
+                tifffile.imwrite(
+                    paths[i], np.rint(srgb(frame * gain) * 65535).astype(np.uint16)
+                )
+            result = merge(kind, paths, stops)
+            self.assertEqual(result.report["used"], 2)
+            np.testing.assert_allclose(result.image[roi], ref[roi], atol=0.001)
+
+    def test_hdr_single_channel_clipping(self):
+        ref = self.base.copy()
+        ref[45:110, 90:153] = [2.0, 0.2, 0.1]
+        paths = [self.root / f"red-{i}.tif" for i in range(2)]
+        for i, gain in enumerate((1, 0.25)):
+            tifffile.imwrite(
+                paths[i], np.rint(srgb(ref * gain) * 65535).astype(np.uint16)
+            )
+        result = merge("hdr", paths, [0, -2])
+        # The bright red channel maps to 0.875 at the HDR shoulder. The two
+        # other channels must keep their 10:1 and 20:1 ratios to red.
+        self.assertEqual(result.report["used"], 2)
+        np.testing.assert_allclose(
+            result.image[75, 120], [0.875, 0.0875, 0.04375], atol=0.002
+        )
 
     def test_write_groups_and_move_together(self):
         kind, paths, ev = self.read("hdr")

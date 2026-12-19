@@ -34,7 +34,7 @@ Expect two shots in one group, relative positions 0 then −3 and a single resto
 
 Expose the initial position, step once when ready, wait for the settling deadline and repeat. A driver failure cancels further moves. On desktop, align to the first frame. A smoothed absolute Laplacian weights locally sharp pixels cubically. Inputs stay separate. `group focus` saves an ordered list for later processing.
 
-At least (frames − 1) × settle time plus releases and movement. Desktop O(frames × pixels) fusion plus registration. Two 24 MP synthetic planes took 3.62 s and about 2 GiB peak here.
+At least (frames − 1) × settle time plus releases and movement. Desktop O(frames × pixels) fusion plus registration. Two 24 MP synthetic planes took 4.14 s and about 2 GiB peak here.
 
 ## Evidence and limitations
 

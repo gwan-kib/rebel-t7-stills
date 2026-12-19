@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 import hashlib
 
-from synthetic import sensor, cr2
+from synthetic import sensor, cr2, colour_chart
 from companion.view import render
 from companion.dual import (
     pattern,
@@ -75,6 +75,34 @@ class DualTest(unittest.TestCase):
                 )
         self.assertLess(np.mean(abs(rendered[0].astype(float) - rendered[1])), 2.0)
         np.testing.assert_allclose(neutral_from_gains([2, 1, 1.5]), [0.5, 1, 2 / 3])
+
+    def test_colour_chart_round_trip(self):
+        for cfa in PATTERNS:
+            mosaic, expected = colour_chart(cfa)
+            dst = self.root / f"chart-{cfa}.dng"
+            self.assertIn(
+                "2.00 EV", convert_mosaic(mosaic, dst, 76, 36, cfa, 2048, 15000)
+            )
+            with rawpy.imread(str(dst)) as raw:
+                rgb = raw.postprocess(
+                    use_camera_wb=True,
+                    no_auto_bright=True,
+                    output_bps=16,
+                    gamma=(1, 1),
+                    output_color=rawpy.ColorSpace.sRGB,
+                )
+            medians = np.array(
+                [
+                    np.median(rgb[135:305, 45 + 80 * i : 81 + 80 * i], axis=(0, 1))
+                    for i in range(len(expected))
+                ]
+            )
+            # Normalize one global brightness scalar using the first grey.
+            # Never correct individual channels or fit to the other patches.
+            measured = medians * (expected[0, 0] / medians[0].mean())
+            error = np.max(abs(measured - expected))
+            print(f"{cfa} D65 chart maximum absolute channel error {error:.6f}")
+            np.testing.assert_allclose(measured, expected, atol=0.003, rtol=0)
 
     def test_normal_and_ambiguous_skipped(self):
         dest = self.root / "untouched.DNG"

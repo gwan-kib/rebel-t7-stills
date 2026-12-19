@@ -46,10 +46,14 @@ def check():
     commands = {}
     for page in [
         docs / "companion.md",
+        docs / "windows.md",
         root / "README.md",
         *sorted((docs / "features").glob("*.md")),
     ]:
         for line in page.read_text().splitlines():
+            if line == "python3 -m companion --help":
+                assert "preview" in invoke("-m", "companion", "--help")
+                continue
             if line.startswith("python3 -m companion ") and not line.startswith(
                 "python3 -m companion examples "
             ):

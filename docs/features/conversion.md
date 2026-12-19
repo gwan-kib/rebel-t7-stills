@@ -10,9 +10,11 @@ Use `python3 -m companion convert FILE... -o DIRECTORY`. A batch processes one i
 
 ## Try it
 
-Run this from the project root after `python3 tests/synthetic.py build/raw` has generated the [sample inputs](../companion.md). Use a new output name on subsequent runs.
+**Bash · project folder · `.venv` active**
 
-```sh
+Use [Ubuntu on Windows](../windows.md) or a [Linux terminal](../building.md). If `build/raw` is missing, run `python3 tests/synthetic.py build/raw` here once to create the [sample inputs](../companion.md). Use a fresh destination each time.
+
+```bash
 python3 -m companion convert build/raw/*.CR2 -o build/converted-example
 ```
 

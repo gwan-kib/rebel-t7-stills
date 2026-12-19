@@ -10,13 +10,18 @@ Distinguish a missing input from low memory, a full card or a failed command bef
 
 ## Try it
 
-From a [built checkout](../building.md) start `build/stilllab` in a fresh writable directory using the [lab instructions](../README.md). Type the following commands. `quit` ends the session.
+Open [Ubuntu on Windows](../windows.md) or a Linux terminal. From the [built project folder](../building.md), follow the [lab launch steps](../README.md) to start a fresh simulator session.
+
+**T7 lab · same window · after the line beginning `T7 lab`**
+
+Enter these commands in the simulator. The last line returns you to Bash.
 
 ```lab
 set DIAG 1
 set PROGRAM 3
 lens 0
 show
+quit
 ```
 
 Health should show synthetic 256 KiB and 20 ms. The Sequence row should warn that focus capability is missing.

@@ -4,23 +4,46 @@
 
 ## Start here
 
-- [Build and offline setup](building.md) · [Installation stopping point](installation.md) · [Normal operation and recovery](recovery.md)
+- **Windows** — [Open PowerShell, launch Ubuntu and make your first preview](windows.md)
+- **Linux** — [Install the tools, find the project folder in Bash or set up offline](building.md)
+- [Installation stopping point](installation.md) · [Normal operation and recovery](recovery.md)
 - [Companion commands and group format](companion.md) · [Lens requirements](supported-lenses.md) · [Known issues](known-issues.md)
 - [Architecture](architecture.md) · [Emulation and startup evidence](emulation.md) · [Automated tests and timings](testing.md)
 - [Assumptions](assumptions.md) · [Reuse, revisions and licences](reuse.md)
 
 ## Desktop menu lab
 
-Run these commands in the built checkout. Each feature example assumes a separate empty directory. Note the path printed for your output.
+First complete [desktop setup](building.md). On Windows, use the **Ubuntu** window you opened from PowerShell. On Linux, open **Terminal**. In both cases, Bash is the shell that reads your commands.
 
-```sh
+**Bash · Linux or Ubuntu · start in any folder**
+
+```bash
+cd ~/rebel-t7-stills
+source .venv/bin/activate
+pwd
+ls build/stilllab
+```
+
+Check that the path ends in `/rebel-t7-stills` and that `build/stilllab` exists. If it is missing, run `make host` here. Choose the feature page you want to try, then start a fresh simulator session with the next block.
+
+**Bash · project folder · `.venv` active**
+
+The block below prints a fresh temporary folder and runs the simulator there. Keep this terminal open.
+
+```bash
 lab=$(mktemp -d)
 sim="$PWD/build/stilllab"
 printf '%s\n' "$lab"
 (cd "$lab" && "$sim")
 ```
 
-| Command | Effect |
+**T7 lab · same window · after the line beginning `T7 lab`**
+
+The blank line is ready for input. Type `show` and press Enter to see the simulated menu, or enter the lab commands from a feature page. Type `quit` when finished. The Bash prompt returns in the project folder. Run the launch block again for a fresh session.
+
+After leaving the simulator, enter `ls "$lab"` in the same Bash window to find any images you made. In Ubuntu on Windows, `(cd "$lab" && explorer.exe .)` opens that folder in File Explorer. The simulator creates PPM images. The [companion tool](companion.md) can make a PNG preview for a regular photo viewer.
+
+| Simulator command | Effect |
 |---|---|
 | `show` | Render the Still menu with current switches, limits expressed in help where applicable and warnings |
 | `set ID number` | Use the same selector callbacks as the module. Uppercase IDs match [the option table](../core/options.inc) |

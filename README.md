@@ -6,6 +6,18 @@
 
 **You can use the desktop tools now.** Work on copies of still photos. Inspect RAW exposure, try preview overlays, merge a focus stack, bracket or night sequence, or convert a suitable interleaved T7 CR2. Test the actual menu callbacks and capture logic with the simulator. No tether or private files are required.
 
+## Where do I type the commands?
+
+**On Windows, start with the [Windows walkthrough](docs/windows.md).** It takes you from PowerShell to your first preview in File Explorer. **On Linux, use a Bash terminal** and follow the quick start below. Native Windows and macOS builds are untested.
+
+| Label above a block | Open this | How to recognize it |
+|---|---|---|
+| PowerShell | Windows Start → PowerShell | The prompt begins with `PS`. Use this window to install or launch Ubuntu |
+| Bash | Ubuntu in WSL 2 on Windows, or a Linux terminal | The prompt usually ends in `$`. Run `python3`, `make` and Git here |
+| T7 lab | The simulator you launch from Bash | The line beginning `T7 lab` appears. Type `show` or `set` here. Type `quit` to get back to Bash |
+
+Run one line at a time. **Project folder** means the folder containing `Makefile`, `companion` and `docs`. The examples use `~/rebel-t7-stills` in your Linux home. None of these commands runs on your camera.
+
 ## What works
 
 Every camera entry below is implemented in source and exercised with simulated services. None is enabled on hardware. See the [evidence by feature](docs/status.md) for the missing connections.
@@ -27,35 +39,77 @@ The [stills tests](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/5052
 
 ## Quick start
 
-Use a little-endian x86-64 Linux desktop with Python 3.12, venv, pip, GCC, GNU make, Bash, coreutils and Git. Clone the private repository using your authenticated Git client. For the offline bundle, replace the first command with `git clone -b main rebel-t7-stills.bundle rebel-t7-stills`. With the source ZIP, extract it to an empty folder and start at `cd`.
+If you completed the [Windows walkthrough](docs/windows.md), you already have the samples. Skip to **Build and try the menu** below. On Linux, install the [prerequisites](docs/building.md) first. Use an x86-64 machine with Python 3.12.
 
-```sh
+### 1. Get the source once
+
+**Bash · Linux or Ubuntu · start in any folder**
+
+Choose this block if Git in this terminal can access the private repository. For a supplied ZIP or Git bundle, follow [archive setup](docs/installation.md) instead, then continue at step 2.
+
+```bash
+cd ~
 git clone -b main https://github.com/gwan-kib/rebel-t7-stills.git
-cd rebel-t7-stills
+```
+
+### 2. Install and build once
+
+**Bash · Linux or Ubuntu · start in any folder**
+
+After the second line, check that both filenames appear before continuing.
+
+```bash
+cd ~/rebel-t7-stills
+ls Makefile requirements-dev.txt
 python3 -m venv .venv
-. .venv/bin/activate
+source .venv/bin/activate
 python3 -m pip install --only-binary=:all: -r requirements-dev.txt
-make -j2 check
+make host
+```
+
+Check the [setup guide](docs/building.md) for alternative folders, offline installation and full tests.
+
+### 3. Create your first pictures
+
+**Bash · project folder · `.venv` active**
+
+```bash
 python3 -m companion examples build/samples
 python3 -m companion batch build/samples/*.json -o build/results
 python3 -m companion preview build/samples/focus-0.png --peak 48 --crop 1 -o build/preview.png
 ```
 
-Look for `focus.tif`, `hdr.tif` and `night.tif` in `build/results`. Each includes a JSON report. The preview should show green edges and white thirds. Use fresh output paths on subsequent runs. Keep your own photos and results outside `build/`, which `make clean` removes.
+Open `build/preview.png` to see green edges and white thirds. Look in `build/results` for `focus.tif`, `hdr.tif` and `night.tif`. In Ubuntu on Windows run `explorer.exe .` from the project folder and open **build**. On Linux open the same folder in your file manager.
 
-See [offline setup](docs/building.md) for a wheel cache, [working with photos](docs/companion.md) for examples, and [testing](docs/testing.md) for interpretation.
+The examples use generated inputs. Skip the first line if you already have samples, and choose new output paths when repeating a command. Keep your own photos and finished work outside `build/`, which `make clean` removes. See [working with photos](docs/companion.md).
+
+### Reopening the project later
+
+**Bash · Linux or Ubuntu · start in any folder**
+
+```bash
+cd ~/rebel-t7-stills
+source .venv/bin/activate
+```
+
+You only need these two lines in a new terminal after installation. On Windows, open Ubuntu first.
 
 ## Build and try the menu
 
-```sh
-make host
-make 2000D.110
-make arm-test
+**Bash · project folder · `.venv` active**
+
+Launch the simulator. It prints a temporary folder for its output, then a line beginning `T7 lab`.
+
+```bash
+lab=$(mktemp -d)
 sim="$PWD/build/stilllab"
-(cd "$(mktemp -d)" && "$sim")
+printf '%s\n' "$lab"
+(cd "$lab" && "$sim")
 ```
 
-At the lab prompt type these lines. The process uses simulated inputs. A directory containing prior settings will load them at startup.
+**T7 lab · same window · after the `T7 lab` line**
+
+Enter the lines below. The simulator waits on a blank line between commands.
 
 ```lab
 show
@@ -69,7 +123,19 @@ tick 5000
 quit
 ```
 
-Expect `live.ppm` in the temporary directory, then simulated shots 1/2 and 2/2 and one restore. `build/2000D.110.o` has ARM code and unresolved ML imports. Neither it nor the two test ELFs is a boot file.
+Expect `live.ppm` in the printed folder, simulated shots 1/2 and 2/2 and one restore. After `quit` you are back in the project folder. See the [lab guide](docs/README.md) for more controls.
+
+### Optional development checks
+
+**Bash · project folder · `.venv` active · after leaving the simulator**
+
+```bash
+make 2000D.110
+make arm-test
+make -j2 check
+```
+
+The full [test suite](docs/testing.md) includes the ARM checks. `build/2000D.110.o` has ARM code and unresolved ML imports. Neither it nor the two test ELFs is a boot file.
 
 ## How to install on my Rebel T7
 

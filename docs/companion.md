@@ -2,9 +2,28 @@
 
 Start from a [built checkout](building.md) with the virtual environment active. Copy originals to your computer first. Run the commands from the project root. All the examples below use new files. Skip `examples` if you already created `build/samples` in the quick start. Choose fresh names for existing outputs.
 
+## Open the right terminal
+
+On Windows launch [Ubuntu from PowerShell](windows.md). On Linux open Terminal. If you see the `T7 lab` banner, type `quit` first. Run all photo commands in **Bash**. The JSON example further down is file content.
+
+**Bash · start in any folder · after setup**
+
+```bash
+cd ~/rebel-t7-stills
+source .venv/bin/activate
+pwd
+ls Makefile build/render build/cr2hdr
+```
+
+Expect the project folder and all three filenames. If a built tool is missing, use `make host` here. Keep this window open. The paths below start in this folder. In Ubuntu on Windows, type `explorer.exe .` here to open the same folder in File Explorer.
+
 ## Try a complete batch
 
-```sh
+**Bash · project folder · `.venv` active**
+
+If `build/samples` exists, skip the generator. If `build/results` exists, choose a new destination such as `build/results-2`.
+
+```bash
 python3 -m companion examples build/samples
 python3 -m companion batch build/samples/*.json -o build/results
 ```
@@ -15,12 +34,16 @@ This generates two focus planes, three exposures and six night frames with known
 
 Pass photos in shooting order. The following commands work with the examples. Replace the file list with quoted names of your local copies for your own group. No images are moved. A manifest stores paths relative to itself and can be moved with the directory tree intact. Use only your own trusted group files.
 
-```sh
+**Bash · project folder · after creating the samples**
+
+```bash
 python3 -m companion group hdr build/samples/hdr-*.png --ev=-2,0,2 -o build/grouped/tripod.json
 python3 -m companion batch build/grouped/tripod.json -o build/grouped/processed
 ```
 
-A valid HDR manifest in the same directory as its photos looks like this.
+**JSON file · example only · do not paste into a terminal**
+
+The `group` command already creates a manifest. If writing one yourself, use a text editor and save this example beside the three photos. Each path is relative to the JSON file.
 
 ```json
 {"kind":"hdr","files":["hdr-0.png","hdr-1.png","hdr-2.png"],"ev":[-2,0,2]}
@@ -30,7 +53,9 @@ For `focus` or `night` omit `ev` entirely. The first image anchors those groups.
 
 ## Run individual jobs
 
-```sh
+**Bash · project folder · after creating the samples**
+
+```bash
 python3 -m companion hdr build/samples/hdr-*.png --ev=-2,0,2 -o build/scene.tif
 python3 -m companion focus build/samples/focus-*.png -o build/detail.tif
 python3 -m companion night build/samples/night-*.png -o build/dusk.tif
@@ -43,7 +68,11 @@ Merges take 2–40 distinct, equally oriented images of equal size, at least 32 
 
 The synthetic generator requires the development pins. It makes two full-size CR2 containers with generated sensor values. These contain no Canon firmware, real photo, serial number or user metadata.
 
-```sh
+**Bash · project folder · development packages installed**
+
+Skip the first line if you already generated `build/raw`. The next line creates a temporary checksum list for the generated inputs.
+
+```bash
 python3 tests/synthetic.py build/raw
 sha256sum build/raw/*.CR2 > build/originals.sha256
 python3 -m companion review build/raw/normal.CR2 -o build/raw-review.png

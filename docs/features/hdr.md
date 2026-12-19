@@ -10,7 +10,11 @@ Hold aperture and ISO steady, vary shutter speed and combine a high-contrast sce
 
 ## Try it
 
-From a [built checkout](../building.md) start `build/stilllab` in a fresh writable directory using the [lab instructions](../README.md). Type the following commands. `quit` ends the session.
+Open [Ubuntu on Windows](../windows.md) or a Linux terminal. From the [built project folder](../building.md), follow the [lab launch steps](../README.md) to start a fresh simulator session.
+
+**T7 lab · same window · after the line beginning `T7 lab`**
+
+Enter these commands in the simulator. The last line returns you to Bash.
 
 ```lab
 set PROGRAM 5
@@ -18,11 +22,14 @@ set EV 2
 run
 tick 1000
 tick 1000
+quit
 ```
 
-Run this from the project root after `python3 -m companion examples build/samples` has generated the [sample inputs](../companion.md). Use a new output name on subsequent runs.
+**Bash · project folder · `.venv` active · after `quit`**
 
-```sh
+If `build/samples` is missing, run `python3 -m companion examples build/samples` here once to create the [sample inputs](../companion.md). Use a fresh destination each time.
+
+```bash
 python3 -m companion hdr build/samples/hdr-*.png --ev=-2,0,2 -o build/window.tif
 ```
 

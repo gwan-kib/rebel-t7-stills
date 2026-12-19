@@ -2,6 +2,9 @@
 
 | Symptom | Explanation and response |
 |---|---|
+| `sudo`, `source` or `make` unrecognized in PowerShell | Open [Ubuntu on Windows](windows.md) and wait for the Bash prompt ending in `$` |
+| `No module named companion` or missing Makefile | In Bash, enter `cd ~/rebel-t7-stills` and then `source .venv/bin/activate`. Check `pwd`. See [build setup](building.md) if the files are missing |
+| Simulator says `Invalid or unavailable operation` after a shell command | Type `quit`. When the Bash prompt returns, run the shell command there |
 | No boot file or physical Still menu | Expected. This is an ARM research module. There is no working 1.1.0 ML host. Follow the [installation stopping point](installation.md) |
 | Reset, flash assertion or Intercom wait under QEMU | These are distinct historical stages. Review [emulation](emulation.md). Never inject a response to obtain a passing result |
 | Unavailable driver or no current value | Physical inputs are blocked. In the lab turn on EXPO or DIAG. Unknown meter, clock and sensor values must stay unknown |

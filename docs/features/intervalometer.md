@@ -10,7 +10,11 @@ Set `PROGRAM 1`. `DELAY` is 0–3600 seconds, default 0. `PERIOD` is 1–3600 se
 
 ## Try it
 
-From a [built checkout](../building.md) start `build/stilllab` in a fresh writable directory using the [lab instructions](../README.md). Type the following commands. `quit` ends the session.
+Open [Ubuntu on Windows](../windows.md) or a Linux terminal. From the [built project folder](../building.md), follow the [lab launch steps](../README.md) to start a fresh simulator session.
+
+**T7 lab · same window · after the line beginning `T7 lab`**
+
+Enter these commands in the simulator. The last line returns you to Bash.
 
 ```lab
 set PROGRAM 1
@@ -21,6 +25,7 @@ run
 tick 1999
 tick 1
 tick 5000
+quit
 ```
 
 No shot before 2 s, then releases at 2 s and 7 s in a single group. Expect one restore.

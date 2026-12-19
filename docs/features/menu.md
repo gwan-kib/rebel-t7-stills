@@ -10,7 +10,11 @@ In the lab type `show`. Set an ID with `set ID value`. The same selector callbac
 
 ## Try it
 
-From a [built checkout](../building.md) start `build/stilllab` in a fresh writable directory using the [lab instructions](../README.md). Type the following commands. `quit` ends the session.
+Open [Ubuntu on Windows](../windows.md) or a Linux terminal. From the [built project folder](../building.md), follow the [lab launch steps](../README.md) to start a fresh simulator session.
+
+**T7 lab · same window · after the line beginning `T7 lab`**
+
+Enter these commands in the simulator. The last line returns you to Bash.
 
 ```lab
 show
@@ -18,6 +22,7 @@ set CROP 1
 show
 reset
 show
+quit
 ```
 
 Find Crop guide, confirm Thirds, then Off. Look for the explanation beside each row.

@@ -10,13 +10,18 @@ Plan an alternating-gain RAW exposure to retain highlights in the low-gain rows 
 
 ## Try it
 
-From a [built checkout](../building.md) start `build/stilllab` in a fresh writable directory using the [lab instructions](../README.md). Type the following commands. `quit` ends the session.
+Open [Ubuntu on Windows](../windows.md) or a Linux terminal. From the [built project folder](../building.md), follow the [lab launch steps](../README.md) to start a fresh simulator session.
+
+**T7 lab · same window · after the line beginning `T7 lab`**
+
+Enter these commands in the simulator. The last line returns you to Bash.
 
 ```lab
 set PROGRAM 7
 run
 set GAIN 4
 run
+quit
 ```
 
 At the lab base of 100, expect one request with recovery 800 and a second group with 1600. No CR2 is captured.

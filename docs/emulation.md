@@ -27,7 +27,11 @@ The [startup validator](../tools/eos2000d/qemu_smoke.py) requires ROM identity, 
 
 For public checks use `make -j2 check`. For a full emulator use the [pinned source workflow](../.github/workflows/qemu-source-build.yml) in an isolated build directory. It exports qemu-eos, dtc and keycodemapdb, checks revisions, compares and applies the patch to an exported copy, and builds only ARM softmmu. Never apply the patch to a working source repository. With `QEMU` set to the absolute path of that executable, run the following in the project root using the [development environment](building.md).
 
-```sh
+**Bash · project folder · development environment active · optional emulator build required**
+
+Set `QEMU` in this shell to your emulator executable before continuing. The normal desktop setup does not install it. Skip this block if you only want to process photos.
+
+```bash
 QEMU_DEBUGGER_TEST_BINARY="$QEMU" make qemu-test
 ```
 
@@ -35,7 +39,12 @@ The [transport suite](../tools/eos2000d/integration.py) leaves its generic guest
 
 **Private optional procedure, skipped here.** It is solely for an existing authorized offline archive and a locally built emulator. The workdir and private output parent must be absolute paths outside Git and cloud sync, with the existing matching `2000D/110/ROM1.BIN` beneath the workdir and no ROM0. The validator requires 33,554,432 bytes and the exact manifest SHA-256. Stop on any mismatch. No new dump is requested. The following is the historical experiment with explicit assumptions and bounded times. It uses only virtual disk files.
 
-```sh
+**Bash · project folder · separate private Linux terminal · optional research only**
+
+Only run this if `QEMU`, `WORKDIR` and `PRIVATE` already point to the local paths described above. The block uses a subshell so its error settings do not close the interactive terminal.
+
+```bash
+(
 set -eu
 test -x "$QEMU"
 test -d "$WORKDIR"
@@ -46,6 +55,7 @@ timeout 330 python3 -m tools.eos2000d.qemu_probe "$WORKDIR" --binary "$QEMU" \
   --log-dir "$PRIVATE/handshake-120" --start-main --low-vectors \
   --flash-id c22539 --repeat 2 --timeout 120 --flashif-trace --task-trace --sample-interval 5
 python3 -m tools.eos2000d.qemu_task_report "$PRIVATE/handshake-120/low-vectors-1"
+)
 ```
 
 Keep all results private. An outer timeout, incomplete packet stream or missing RAM proof cannot count as success. No firmware images, private disk files or logs are inputs to the public workflows.

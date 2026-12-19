@@ -10,7 +10,11 @@ Keep a useful combination of overlays or timing options between lab sessions wit
 
 ## Try it
 
-From a [built checkout](../building.md) start `build/stilllab` in a fresh writable directory using the [lab instructions](../README.md). Type the following commands. `quit` ends the session.
+Open [Ubuntu on Windows](../windows.md) or a Linux terminal. From the [built project folder](../building.md), follow the [lab launch steps](../README.md) to start a fresh simulator session.
+
+**T7 lab · same window · after the line beginning `T7 lab`**
+
+Enter these commands in the simulator. The last line returns you to Bash.
 
 ```lab
 set CROP 2
@@ -18,9 +22,20 @@ set PERIOD 8
 set PROGRAM 1
 save
 show
+quit
 ```
 
-Reopen in the same directory and issue `show`. Expect square guides and 8 seconds with no spontaneous release.
+**Bash · project folder · same terminal as the first session**
+
+Use the existing `$lab` and `$sim` variables from the launch steps. This reopens the folder containing your saved `t7still.cfg`.
+
+```bash
+(cd "$lab" && "$sim")
+```
+
+**T7 lab · reopened session**
+
+Type `show`, then `quit`. Expect square guides and an 8-second interval with no spontaneous release.
 
 ## How it works
 

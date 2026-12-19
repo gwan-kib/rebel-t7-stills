@@ -2,11 +2,24 @@
 
 Use a fresh checkout with [the development pins](building.md). All commands in this section use generated inputs or public metadata. GNU timeout guards each major test process. The high-memory benchmark is separate from CI.
 
-```sh
+**Bash · Linux or Ubuntu · start in any folder**
+
+On Windows first [open Ubuntu](windows.md). Use the development installation. If the lab is running type `quit` first.
+
+```bash
+cd ~/rebel-t7-stills
+source .venv/bin/activate
 python3 -m pip check
 timeout 360 make -j2 check
 make examples-test
 make bench
+```
+
+**Bash · project folder · optional 24 MP test**
+
+Only run this with at least 5 GiB of free Linux memory and 2 GiB of temporary disk. You can skip this benchmark for normal use.
+
+```bash
 make bench-photos
 ```
 
@@ -22,7 +35,7 @@ make bench-photos
 | `python3 -m unittest discover -s tools/eos2000d -t .` | 79 tests | FlashIF C model, workdir, patching, smoke acceptance, packet, observer and report validation |
 | `python3 -m unittest discover -s tests` | 20 tests | File processing, command line, lab integration and image comparisons |
 | `make raw-sanitize` | 1, 2, 3 and 4 EV synthetic mosaics passed | Instrumented mean23 and DNG path. Both C sanitizer targets disable LeakSanitizer because of tracing restrictions. No leak check claimed |
-| `make docs-test` | Local paths, both indexes, JSON and lab commands | Fresh lab directory per transcript. No Markdown shell execution |
+| `make docs-test` | Local paths, both indexes, command labels, Bash syntax, JSON and lab commands | Fresh lab directory per transcript. Bash uses syntax checks only. The PowerShell commands are labelled and have not run on Windows here |
 | `make examples-test` | 21 distinct companion examples, 16 inputs verified unchanged | Runs the real CLI in a new temporary folder, reopens PNG, TIFF and DNG and checks reports |
 
 [CI](../.github/workflows/check.yml) runs the public check target and all documented desktop operations without private artifacts. [The hosted stills run](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522461508) passed on a fresh runner. The [QEMU source workflow](../.github/workflows/qemu-source-build.yml) is a separate environment-dependent build. See [emulation](emulation.md) for the hosted emulator evidence and the skipped private firmware tier. An expected negative-case error on stderr from the batch tests is intentional. The process must exit successfully and print OK for each suite.

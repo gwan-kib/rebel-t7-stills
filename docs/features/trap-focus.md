@@ -10,7 +10,11 @@ Simulate a release as a moving subject enters a prefocused plane.
 
 ## Try it
 
-From a [built checkout](../building.md) start `build/stilllab` in a fresh writable directory using the [lab instructions](../README.md). Type the following commands. `quit` ends the session.
+Open [Ubuntu on Windows](../windows.md) or a Linux terminal. From the [built project folder](../building.md), follow the [lab launch steps](../README.md) to start a fresh simulator session.
+
+**T7 lab · same window · after the line beginning `T7 lab`**
+
+Enter these commands in the simulator. The last line returns you to Bash.
 
 ```lab
 set PROGRAM 3
@@ -23,6 +27,7 @@ focus 0
 tick 1
 focus 1
 tick 1
+quit
 ```
 
 The held confirmation produces no extra exposure. Loss and reacquisition allow the second shot.

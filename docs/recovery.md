@@ -4,6 +4,8 @@ This project's desktop tools never communicate with the camera or edit a card. A
 
 ## Desktop trouble
 
+Use [Ubuntu on Windows](windows.md) or your Linux terminal for Bash commands. The commands `cancel`, `reset`, `save` and `quit` below belong inside the [simulator](README.md).
+
 - **A result already exists.** Choose a new destination. Outputs are never intentionally overwritten. The one mutable preferences file is `t7still.cfg` in a lab working directory.
 - **Interrupted processing or full disk.** Keep originals. Confirm that the last result opens and its report is complete. A killed process can leave a temporary file. Inspect its location and name before deleting only your own throwaway outputs. Repeat into a fresh directory on a local filesystem with hard links.
 - **Invalid configuration.** Preserve the bad file separately for diagnosis. Open a new empty lab directory, enter `reset` then `save`. A stale `t7still.new` blocks saving in the old directory. The lab refuses invalid values and never arms on load.

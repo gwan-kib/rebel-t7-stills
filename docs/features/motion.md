@@ -10,7 +10,11 @@ Rehearse an automatic release when a subject changes part of a stationary frame.
 
 ## Try it
 
-From a [built checkout](../building.md) start `build/stilllab` in a fresh writable directory using the [lab instructions](../README.md). Type the following commands. `quit` ends the session.
+Open [Ubuntu on Windows](../windows.md) or a Linux terminal. From the [built project folder](../building.md), follow the [lab launch steps](../README.md) to start a fresh simulator session.
+
+**T7 lab · same window · after the line beginning `T7 lab`**
+
+Enter these commands in the simulator. The last line returns you to Bash.
 
 ```lab
 set PROGRAM 2
@@ -22,6 +26,7 @@ scene 0
 tick 100
 scene 90
 tick 1000
+quit
 ```
 
 Expect shots on the first and third changes. The middle change is within cooldown.

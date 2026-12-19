@@ -10,20 +10,27 @@ Inspect the distribution of individual sensor values during simulated immediate 
 
 ## Try it
 
-From a [built checkout](../building.md) start `build/stilllab` in a fresh writable directory using the [lab instructions](../README.md). Type the following commands. `quit` ends the session.
+Open [Ubuntu on Windows](../windows.md) or a Linux terminal. From the [built project folder](../building.md), follow the [lab launch steps](../README.md) to start a fresh simulator session.
+
+**T7 lab · same window · after the line beginning `T7 lab`**
+
+Enter these commands in the simulator. The last line returns you to Bash.
 
 ```lab
 set HIST 1
 review
+quit
 ```
 
-Run this from the project root after `python3 tests/synthetic.py build/raw` has generated the [sample inputs](../companion.md). Use a new output name on subsequent runs.
+**Bash · project folder · `.venv` active · after `quit`**
 
-```sh
+If `build/raw` is missing, run `python3 tests/synthetic.py build/raw` here once to create the [sample inputs](../companion.md). Use a fresh destination each time.
+
+```bash
 python3 -m companion review build/raw/normal.CR2 -o build/histogram.png
 ```
 
-Expect RAW REVIEW, three strips at bottom left and 64,000 synthetic sites. For a CR2 use the example below.
+The simulator shows RAW REVIEW, three strips at bottom left and 64,000 synthetic sites. The separate Bash command reads the generated full-size CR2, prints counts and saves `build/histogram.png`.
 
 ## How it works
 

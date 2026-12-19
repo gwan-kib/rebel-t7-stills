@@ -6,37 +6,72 @@
 #include <stdbool.h>
 
 enum option {
-#define OPT(id,...) id,
+#define OPT(id, ...) id,
 #include "options.inc"
 #undef OPT
     OPTIONS
 };
-struct option_spec { const char *label; int initial, min, max, step; const char *help; };
+struct option_spec {
+    const char *label;
+    int initial, min, max, step;
+    const char *help;
+};
 extern const struct option_spec specs[OPTIONS];
-typedef struct { int v[OPTIONS]; } Settings;
+typedef struct {
+    int v[OPTIONS];
+} Settings;
 enum program { OFF, INTERVAL, MOTION, TRAP, STACK, HDR, NIGHT, DUAL };
 enum mode { IDLE, LIVE, REVIEW, BLOCKED };
-enum status { OK, BAD_CONFIG, WRONG_BODY, NO_BACKEND, WRONG_MODE, NO_LENS,
-              NO_SPACE, NO_MEMORY, NEED_MANUAL, BAD_ISO, BAD_RANGE, HIGHLIGHTS,
-              HTP, BUSY, CANCELLED, IO_ERROR, RESTORE_ERROR, TIMEOUT, BAD_FRAME,
-              NEED_RAW, HOT, NO_SIGNAL, BAD_GROUP };
-enum colour { CLEAR, BLUE, CYAN, GREY, YELLOW, RED, GREEN, WHITE };
-enum { BINS=64, GRID=16*12 };
-struct stats { uint32_t bins[3][BINS], under[3], over[3], total; };
+enum status {
+    OK,
+    BAD_CONFIG,
+    WRONG_BODY,
+    NO_BACKEND,
+    WRONG_MODE,
+    NO_LENS,
+    NO_SPACE,
+    NO_MEMORY,
+    NEED_MANUAL,
+    BAD_ISO,
+    BAD_RANGE,
+    HIGHLIGHTS,
+    HTP,
+    BUSY,
+    CANCELLED,
+    IO_ERROR,
+    RESTORE_ERROR,
+    TIMEOUT,
+    BAD_FRAME,
+    NEED_RAW,
+    HOT,
+    NO_SIGNAL,
+    BAD_GROUP
+};
+enum colour { CLEAR, BLUE, CYAN, GREY, YELLOW, RED, GREEN, WHITE, BLACK };
+enum { BINS = 64, GRID = 16 * 12 };
+struct stats {
+    uint32_t bins[3][BINS], under[3], over[3], total;
+};
 typedef struct {
-    const void *data; size_t bytes;
+    const void *data;
+    size_t bytes;
     unsigned w, h, stride; // stride in bytes
 } Frame;
-typedef struct { uint8_t *data; size_t bytes; unsigned w,h; } Canvas;
 typedef struct {
-    unsigned iso, tv, auto_iso; bool automatic, iso_seen;
+    uint8_t *data;
+    size_t bytes;
+    unsigned w, h;
+} Canvas;
+typedef struct {
+    unsigned iso, tv, auto_iso;
+    bool automatic, iso_seen;
 } Exposure;
 typedef struct {
     enum mode mode;
     bool can_capture, can_step, can_confirm, can_bracket, can_dual;
     bool manual, raw, htp, clipped, metered, thermal_stop, ready, focused;
     int storage_frames, memory_kib; // negative means unknown
-    int temperature, temp_status; // 0 unknown, 1 sensor units, 2 calibrated C
+    int temperature, temp_status;   // 0 unknown, 1 sensor units, 2 calibrated C
     uint32_t frame_ms;
     Exposure exposure;
 } Inputs;
@@ -77,6 +112,7 @@ enum status stop(Sequence *, enum status why);
 enum status tick(Sequence *, const Inputs *, const Frame *preview, uint32_t now);
 bool preview_ok(Frame);
 bool canvas_ok(Canvas);
+void draw_status(Canvas, const Settings *, const Inputs *);
 enum status preview(const Settings *, enum mode, Frame, Canvas);
 enum status review(const Settings *, enum mode, Frame, unsigned black, unsigned white,
                    const uint8_t cfa[4], Canvas, struct stats *);

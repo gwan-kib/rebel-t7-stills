@@ -1,7 +1,7 @@
 SHELL := /bin/bash
 TARGET := 2000D.110
 PY := python3
-CORE := $(wildcard core/*.c) platform/$(TARGET)/module.c
+CORE := $(wildcard core/*.c) $(wildcard platform/$(TARGET)/*.c)
 HEADERS := core/*.h core/*.inc platform/$(TARGET)/*.h vendor/ml/src/*.h vendor/ml/src/*.inc
 WARN := -std=c11 -Wall -Wextra -Werror -Icore -Iplatform/$(TARGET) -Ivendor/ml/src
 ARM := $(PY) -m ziglang cc -target arm-freestanding-eabi -mcpu=arm946e_s -marm -ffreestanding -Os $(WARN)
@@ -10,7 +10,7 @@ RAW := vendor/ml/modules/dual_iso
 all: host 2000D.110
 build:
 	mkdir -p $@
-host: build/contracts build/cr2hdr
+host: build/contracts build/cr2hdr build/stilllab
 2000D.110: build/2000D.110.o
 build/2000D.110.o: $(CORE) $(HEADERS) | build
 	$(ARM) -r $(CORE) -o $@
@@ -32,3 +32,5 @@ test: host
 check: test arm-test sanitize
 clean:
 	rm -rf build
+build/stilllab: tools/stilllab.c tests/rig.h $(CORE) $(HEADERS) | build
+	$(CC) $(WARN) -DT7_LAB -Itests -O2 $(CORE) $< -o $@

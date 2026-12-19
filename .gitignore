@@ -26,3 +26,17 @@ __pycache__/
 *.tiff
 /private/
 /out/
+*.cfg
+*.new
+*.ppm
+*.pgm
+*.jsonl
+*.elf
+*.mo
+*.qcow2
+*.npz
+*.npy
+*.dmp
+*.zip
+*.bundle
+*.BIN.*

@@ -23,7 +23,9 @@ build/cr2hdr: $(wildcard $(RAW)/*) $(HEADERS) | build
 sanitize: | build
 	$(CC) $(WARN) -DT7_LAB -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -g $(CORE) tests/contracts.c -o build/checked
 	ASAN_OPTIONS=detect_leaks=0 UBSAN_OPTIONS=halt_on_error=1 timeout 15 ./build/checked
-arm-test: build/arm-test.elf build/2000D.110.o
+build/target-test.elf: tests/target.c build/2000D.110.o
+	$(ARM) -g $^ -Wl,-e,contracts -o $@
+arm-test: build/arm-test.elf build/target-test.elf
 	timeout 30 $(PY) tools/check_arm.py
 test: host
 	timeout 10 ./build/contracts

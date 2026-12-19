@@ -26,9 +26,14 @@ def execute():
             assert symbols.get_symbol_by_name(f"__module_{key}_t7still")
         assert not symbols.get_symbol_by_name("t7_connect")
         print("2000D.110 ARM object: API tables present, lab driver absent")
+    for image, source in [("target-test", "target"), ("arm-test", "contracts")]:
+        run(image, source)
+
+
+def run(image, source):
     cpu = Uc(UC_ARCH_ARM, UC_MODE_ARM)
     cpu.mem_map(0x10000, 0x70000)
-    with Path("build/arm-test.elf").open("rb") as f:
+    with Path(f"build/{image}.elf").open("rb") as f:
         elf = ELFFile(f)
         for seg in elf.iter_segments():
             if seg.header.p_type == "PT_LOAD":
@@ -45,8 +50,8 @@ def execute():
             return cpu.reg_read(UC_ARM_REG_R0)
 
         failure = call("contracts")
-        assert not failure, f"ARM lab contract failed at tests/contracts.c:{failure}"
-        print(f"Unicorn ARM lab: {call('result_count')} assertions passed")
+        assert not failure, f"ARM contract failed at tests/{source}.c:{failure}"
+        print(f"Unicorn ARM {image}: {call('result_count')} assertions passed")
 
 
 if __name__ == "__main__":

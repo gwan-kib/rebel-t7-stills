@@ -30,15 +30,15 @@ make bench-photos
 | `build/contracts` | 227 assertions | Host menu, display, timing, validation and simulated driver |
 | `make sanitize` | Same 227 assertions with ASan and UBSan | Invalid inputs and failure paths remained clean for these cases |
 | `make arm-test` | 68 target-object checks and 224 separate lab assertions | Linked the unmodified ARM object to four substitute ML services, then ran a lab image with driver support. No formatted string tests in freestanding code |
-| `make qemu-test` | 4 real debugger tests and a second execution of the 68 and 224 checks | Pinned qemu-eos 4.2.1 on a generic Versatile/PB guest. Same ARM tests as Unicorn, counted once |
+| `make qemu-test` | 7 debugger tests, 4 storage checks and a second execution of the 68 and 224 checks | Pinned qemu-eos 4.2.1 on a generic Versatile/PB guest. Same ARM tests as Unicorn, counted once |
 | `make evidence` | Manifest, PCs, copy sizes and digest references agree. Pinned request code gives 0 then 1 IRQ in separate initial states | Metadata and isolated C branch only |
-| `python3 -m unittest discover -s tools/eos2000d -t .` | 79 tests | FlashIF C model, workdir, patching, smoke acceptance, packet, observer and report validation |
-| `python3 -m unittest discover -s tests` | 20 tests | File processing, command line, lab integration and image comparisons |
+| `python3 -m unittest discover -s tools/eos2000d -t .` | 91 tests | FlashIF C model, workdir, patching, smoke acceptance, packet, observer and report validation |
+| `python3 -m unittest discover -s tests` | 22 tests | File processing, command line, lab integration and image comparisons |
 | `make raw-sanitize` | 1, 2, 3 and 4 EV synthetic mosaics passed | Instrumented mean23 and DNG path. Both C sanitizer targets disable LeakSanitizer because of tracing restrictions. No leak check claimed |
 | `make docs-test` | Local paths, both indexes, command labels, Bash syntax, JSON and lab commands | Fresh lab directory per transcript. Bash uses syntax checks only. The PowerShell commands are labelled and have not run on Windows here |
 | `make examples-test` | 21 distinct companion examples, 16 inputs verified unchanged | Runs the real CLI in a new temporary folder, reopens PNG, TIFF and DNG and checks reports |
 
-[CI](../.github/workflows/check.yml) runs the public check target and all documented desktop operations without private artifacts. [The hosted stills run](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522461508) passed on a fresh runner. The [QEMU source workflow](../.github/workflows/qemu-source-build.yml) is a separate environment-dependent build. See [emulation](emulation.md) for the hosted emulator evidence and the skipped private firmware tier. An expected negative-case error on stderr from the batch tests is intentional. The process must exit successfully and print OK for each suite.
+[CI](../.github/workflows/check.yml) runs the public check target and all documented desktop operations without private artifacts. [The hosted stills run](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522461508) passed on a fresh runner. The [QEMU source workflow](../.github/workflows/qemu-source-build.yml) is a separate environment-dependent build. See [emulation](emulation.md) for the hosted emulator evidence and the optional private Canon startup check. An expected negative-case error on stderr from the batch tests is intentional. The process must exit successfully and print OK for each suite.
 
 The first hosted run rejected an unquoted YAML value ending in a colon inside the pip command. A block scalar fixed parsing. The workflow now checks installed dependencies and runs both public test targets. The emulator workflow runs for relevant changes to main, pull requests and manual dispatch. Only public sources and generated data are used in these private-repository jobs.
 

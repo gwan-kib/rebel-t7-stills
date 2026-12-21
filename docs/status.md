@@ -36,4 +36,4 @@ The [Unicorn run](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522
 
 ## Startup dependency
 
-Historical QEMU experiments stop before the required user interface and storage milestones. Direct entry, a low-vector experiment and a provisional flash response allowed later Canon tasks to run. The first Intercom completion remained pending. This project's [independent branch test](emulation.md) reproduces the edge condition without a firmware boot. No full Magic Lantern image, installable package, physical capture, Canon menu continuity, thermal measurement or hardware rollback is claimed.
+The original direct-entry experiment stopped at the initial Intercom request. The [ROM1 reset-window experiment](emulation.md) runs Canon's own earlier initialization. Two runs of the stills emulator reached GUI and playback task entries and the Startup epilogue. These are experimental Canon milestones. The ARM stills tests use substitute ML services. No ML handoff, installable package, physical capture, visible Canon menu, thermal measurement or hardware rollback is verified.

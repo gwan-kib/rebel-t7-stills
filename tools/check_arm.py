@@ -2,6 +2,7 @@
 
 import argparse
 import os
+import socket
 from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
@@ -54,8 +55,8 @@ def unicorn_run(path, entry, done):
 def qemu_run(path, entry, done):
     """Boot our test ELF on Versatile/PB. Read only test registers."""
     binary = Path(os.environ["QEMU_DEBUGGER_TEST_BINARY"]).resolve(strict=True)
-    with TemporaryDirectory(prefix="still-cpu-") as tmp:
-        sock = Path(tmp) / "gdb.sock"
+    client, peer = socket.socketpair()
+    with client, peer, TemporaryDirectory(prefix="still-cpu-") as tmp:
         command = [
             str(binary),
             "-M",
@@ -70,21 +71,20 @@ def qemu_run(path, entry, done):
             "none",
             "-serial",
             "none",
+            "-chardev",
+            f"socket,id=stillarm,fd={peer.fileno()}",
             "-gdb",
-            f"unix:{sock},server,nowait",
+            "chardev:stillarm",
             "-kernel",
             str(path.resolve()),
         ]
         proc = subprocess.Popen(
-            command, cwd=tmp, env=dict(os.environ, QEMU_AUDIO_DRV="none")
+            command, cwd=tmp, env=dict(os.environ, QEMU_AUDIO_DRV="none"),
+            pass_fds=(peer.fileno(),),
         )
         try:
-            deadline = time.monotonic() + 6
-            while not sock.exists():
-                if proc.poll() is not None or time.monotonic() >= deadline:
-                    raise RuntimeError("QEMU failed to open test socket")
-                time.sleep(0.02)
-            debugger = Gdb(sock)
+            peer.close()
+            debugger = Gdb(client)
             try:
                 assert debugger.command("?")[0] in "ST"
                 initial = arm_register(debugger.command("g"), 15)

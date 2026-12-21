@@ -27,10 +27,12 @@ build/target-test.elf: tests/target.c tests/arm_start.S build/2000D.110.o
 	$(ARM) -g $^ -Wl,-e,test_entry -o $@
 arm-test: build/arm-test.elf build/target-test.elf
 	timeout 30 $(PY) -m tools.check_arm
-.PHONY: qemu-test
-qemu-test: build/arm-test.elf build/target-test.elf
-	timeout 90 $(PY) -m unittest tools.eos2000d.integration -v
+.PHONY: qemu-test qemu-connected-test
+qemu-connected-test: build/arm-test.elf build/target-test.elf
+	timeout 90 $(PY) -m unittest tools.eos2000d.integration.DebuggerIntegrationTests tools.eos2000d.storage_integration -v
 	timeout 45 $(PY) -m tools.check_arm --qemu
+qemu-test: qemu-connected-test
+	timeout 45 $(PY) -m unittest tools.eos2000d.integration.NamedDebuggerIntegrationTests -v
 test: host
 	timeout 10 ./build/contracts
 	timeout 60 $(PY) -m unittest discover -s tools/eos2000d -t .

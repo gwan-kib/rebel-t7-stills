@@ -2,7 +2,7 @@
 
 **Canon EOS Rebel T7 / EOS 2000D / EOS 1500D / Kiss X90 · K432 · 0x432 · DIGIC 4+ · Canon 1.1.0 only.** The single build target is `2000D.110`.
 
-**Do not install this build on a camera.** There is no verified startup path, install package or recovery procedure for this port. Leave the camera, its Canon firmware and cards unchanged. The ARM build is a research module. It refuses capture. There has been no physical test.
+**Do not install this build on a camera.** There is no verified Magic Lantern loader, install package or recovery procedure for this port. Leave the camera, its Canon firmware and cards unchanged. The ARM build is a research module. It refuses capture. There has been no physical test.
 
 **You can use the desktop tools now.** Work on copies of still photos. Inspect RAW exposure, try preview overlays, merge a focus stack, bracket or night sequence, or convert a suitable interleaved T7 CR2. Test the actual menu callbacks and capture logic with the simulator. No tether or private files are required.
 
@@ -35,7 +35,7 @@ Every camera entry below is implemented in source and exercised with simulated s
 | [Automatic HDR](docs/features/hdr.md) and [night mode](docs/features/night.md) | Bracket and burst requests | Alignment, movement rejection, highlight recovery or denoising |
 | [Diagnostics](docs/features/diagnostics.md) and [temperature](docs/features/temperature.md) | Memory, timing, error and sensor status | Synthetic telemetry and host benchmarks |
 
-The [stills tests](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522461508) exercise the desktop tools and simulated module. The [QEMU tests](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522110099) run the two ARM programs on a generic Versatile/PB board. Canon startup, physical controls and image capture remain unverified. See [test details](docs/testing.md).
+The [stills tests](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522461508) exercise the desktop tools and simulated module. The [QEMU tests](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522110099) run the two ARM programs on a generic Versatile/PB board. An [optional private experiment](docs/emulation.md) also reached Canon's GUI and image-playback task entries twice. That check runs Canon code alone. Physical controls, still capture and the ML handoff remain unverified. See [test details](docs/testing.md).
 
 ## Quick start
 

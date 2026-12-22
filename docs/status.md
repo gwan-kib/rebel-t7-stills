@@ -32,6 +32,8 @@
 
 ## Where the ARM tests ran
 
+The revised lab adds eight Bayer-site checks for a total of 232. The module still has 68 checks with substitute services. [USB observations](2000D-110/usb-observations.md) describe the separate photo transfer test. No on-camera feature has been enabled.
+
 The [Unicorn run](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522461508) and [qemu-eos run](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522110099) each passed the same 68 object checks and 224 lab assertions. These use simulated ML services and synthetic inputs. The QEMU job also exercised four debugger tests. Its 2000D machine-list check verifies registration only.
 
 ## Startup dependency

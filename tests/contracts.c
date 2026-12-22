@@ -99,6 +99,18 @@ static int images(void) {
     ASSERT(st.bins[1][63] == 2 && st.bins[1][0] == 2 && st.bins[2][32] == 1);
     ASSERT(st.over[1] == 1 && st.under[1] == 2 && out[4] == RED && out[0] == BLUE);
     ASSERT(pixels[0] == 0 && pixels[5] == 164);
+    /* Two green sites with distinct levels. Ignore the two padding words. */
+    unsigned black[4] = {0, 99, 101, 120}, white[4] = {132, 163, 165, 164};
+    ASSERT(review_sites(&s, REVIEW, f, black, white, cfa, c, &st) == OK);
+    ASSERT(st.total == 8 && st.under[0] == 1 && st.over[0] == 1);
+    ASSERT(st.under[1] == 1 && st.over[1] == 1 && st.bins[1][1] == 1 && st.bins[1][63] == 2);
+    ASSERT(st.bins[2][17] == 1 && st.bins[2][62] == 1 && !st.under[2] && !st.over[2]);
+    ASSERT(out[1] == CLEAR && out[2] == RED && out[4] == CLEAR && out[6] == BLUE);
+    ASSERT(review_sites(&s, REVIEW, f, 0, white, cfa, c, &st) == BAD_FRAME);
+    white[2] = black[2];
+    ASSERT(review_sites(&s, REVIEW, f, black, white, cfa, c, &st) == BAD_FRAME);
+    white[2] = 65536;
+    ASSERT(review_sites(&s, REVIEW, f, black, white, cfa, c, &st) == BAD_FRAME);
     c.w = 64;
     c.h = 32;
     ASSERT(review(&s, REVIEW, f, 100, 164, cfa, c, &st) == OK && out[31 * 64] == RED);

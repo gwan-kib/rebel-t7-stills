@@ -2,7 +2,9 @@
 
 **Canon EOS Rebel T7 / EOS 2000D / EOS 1500D / Kiss X90 · K432 · 0x432 · DIGIC 4+ · Canon 1.1.0 only.** The single build target is `2000D.110`.
 
-**Do not install this build on a camera.** There is no verified Magic Lantern loader, install package or recovery procedure for this port. Leave the camera, its Canon firmware and cards unchanged. The ARM build is a research module. It refuses capture. There has been no physical test.
+**Do not install this build on a camera.** There is no verified Magic Lantern loader, install package or recovery procedure for this port. Leave the camera, its Canon firmware and cards unchanged. The ARM build is a research module. It refuses capture. Only the separate Windows reader has [physical USB observations](docs/2000D-110/usb-observations.md).
+
+**Have a T7 Diagnostics ZIP?** [Check existing reports offline](tools/T7-Diagnostics/README.md#check-existing-reports-offline). The checker verifies each file, reconciles repeated exports and separates camera transfers from local photos. It cannot authorize camera controls.
 
 **You can use the desktop tools now.** Work on copies of still photos. Inspect RAW exposure, try preview overlays, merge a focus stack, bracket or night sequence, or convert a suitable interleaved T7 CR2. Test the actual menu callbacks and capture logic with the simulator. No tether or private files are required.
 

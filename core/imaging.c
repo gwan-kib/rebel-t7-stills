@@ -89,17 +89,26 @@ static void draw_graph(Canvas c, const struct stats *st) {
 
 enum status review(const Settings *s, enum mode mode, Frame f, unsigned black, unsigned white,
                    const uint8_t cfa[4], Canvas c, struct stats *st) {
+    const unsigned low[4] = {black, black, black, black};
+    const unsigned high[4] = {white, white, white, white};
+    return review_sites(s, mode, f, low, high, cfa, c, st);
+}
+
+enum status review_sites(const Settings *s, enum mode mode, Frame f, const unsigned black[4],
+                         const unsigned white[4], const uint8_t cfa[4], Canvas c, struct stats *st) {
     if (!valid(s))
         return BAD_CONFIG;
     if (mode != REVIEW)
         return WRONG_MODE;
-    if (!frame_ok(f, 2) || !canvas_ok(c) || !disjoint(f, c) || !st || !cfa || black >= white ||
-        white > 65535 || (f.stride & 1) || ((uintptr_t)f.data & 1))
+    if (!frame_ok(f, 2) || !canvas_ok(c) || !disjoint(f, c) || !st || !cfa || !black || !white ||
+        (f.stride & 1) || ((uintptr_t)f.data & 1))
         return BAD_FRAME;
     int counts[3] = {0};
+    unsigned span[4];
     for (int i = 0; i < 4; i++) {
-        if (cfa[i] > 2)
+        if (cfa[i] > 2 || black[i] >= white[i] || white[i] > 65535)
             return BAD_FRAME;
+        span[i] = white[i] - black[i];
         counts[cfa[i]]++;
     }
     if (counts[0] != 1 || counts[1] != 2 || counts[2] != 1 || (cfa[0] == 1) == (cfa[1] == 1) ||
@@ -110,14 +119,13 @@ enum status review(const Settings *s, enum mode mode, Frame f, unsigned black, u
         c.data[i] = CLEAR;
     if (!s->v[HIST] && !s->v[CLIP])
         return OK;
-    unsigned span = white - black;
     for (unsigned y = 0; y < f.h; y++) {
         const uint16_t *row = (const uint16_t *)f.data + y * (f.stride / 2);
         unsigned dy = y * c.h / f.h;
         for (unsigned x = 0; x < f.w; x++) {
-            unsigned k = cfa[2 * (y & 1) + (x & 1)], n = row[x];
-            bool lo = n <= black, hi = n >= white;
-            unsigned bin = lo ? 0 : hi ? 63 : (n - black) * 64 / span;
+            unsigned site = 2 * (y & 1) + (x & 1), k = cfa[site], n = row[x];
+            bool lo = n <= black[site], hi = n >= white[site];
+            unsigned bin = lo ? 0 : hi ? 63 : (n - black[site]) * 64 / span[site];
             st->bins[k][bin]++;
             st->under[k] += lo;
             st->over[k] += hi;

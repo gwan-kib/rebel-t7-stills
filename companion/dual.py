@@ -11,7 +11,7 @@ import tifffile
 
 from .files import output
 
-BINARY = Path(__file__).resolve().parents[1] / "build/cr2hdr"
+BINARY = Path(__file__).resolve().parents[1] / ("build/cr2hdr.exe" if sys.platform == "win32" else "build/cr2hdr")
 MODELS = {"EOS 2000D", "EOS 1500D", "EOS REBEL T7", "EOS KISS X90"}
 # LibRaw 0.21.4 EOS 1500D and romangarms patch 0003. XYZ -> camera, D65.
 MATRIX = (8300, -2110, -1120, -4917, 12694, 2482, -938, 2141, 5666)

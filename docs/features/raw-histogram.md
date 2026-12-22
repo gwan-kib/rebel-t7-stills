@@ -34,7 +34,7 @@ The simulator shows RAW REVIEW, three strips at bottom left and 64,000 synthetic
 
 ## How it works
 
-Black and lower go to bin 0. White and higher go to 63. Interior values use floor((site − black) × 64 / (white − black)). CFA phase selects the channel. Green has two sites per tile. The common peak sets the scale. Review and Live View use separate entry points.
+Black and lower go to bin 0. White and higher go to 63. Interior values use floor((site − black) × 64 / (white − black)). CFA phase at the visible crop selects the channel and its black and white levels. An odd margin can move the first visible site. Green has two sites per tile. The common peak sets the scale. Review and Live View use separate entry points.
 
 O(sites + canvas) time and 796 bytes of counts. The host measured about 3.5 ms at 960 × 640 sites with clipping. A full sensor pass can cost far more.
 

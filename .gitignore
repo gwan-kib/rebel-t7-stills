@@ -40,3 +40,15 @@ __pycache__/
 *.zip
 *.bundle
 *.BIN.*
+/My Results/
+/.zig-build-path
+/tools/T7-Diagnostics/bin/
+/tools/T7-Diagnostics/runtime/
+/tools/T7-Diagnostics/CanonSDK/
+/tools/T7-Diagnostics/T7-Diagnostics.exe
+/tools/T7-Diagnostics/SHA256SUMS.txt
+/tools/T7-Diagnostics/USB/
+/tools/T7-Diagnostics/LOCAL/
+/tools/T7-Diagnostics/PRIVATE/
+/tools/T7-Diagnostics/SIMULATION/
+/tools/T7-Diagnostics/SIMULATION-private/

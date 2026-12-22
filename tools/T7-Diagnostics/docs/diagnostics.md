@@ -1,21 +1,21 @@
 # Diagnostic coverage and interpretation
 
-Version 2.0, 21 December 2026. A prior USB report identified the target model, battery, power, protocol, device type, image count and card space. Its firmware was unknown. It contained zero shooting settings and zero image samples. The new build was tested without an attached camera. Prior results cannot qualify the new readers.
+Version 2.0, 21 December 2026. The initial build passed offline checks. A later Windows USB run on one Rebel T7 read four selected JPEGs. See the [physical test results](../../../docs/2000D-110/usb-observations.md) for scope and limitations.
 
 | Diagnostic | Tested here | Requires hardware for ground truth | Project use | What remains |
 | --- | --- | --- | --- | --- |
-| USB detection and alias checks | Windows empty enumeration, COM value and key round trip, mock aliases, wrong models, multiple targets | Yes | Target separation | Real WPD identity and aliases |
-| Model and firmware | Missing, conflicting, matching and different mock strings | Yes | Prevent wrong-firmware tests | Actual 1.1.0 string exposure |
+| USB detection and alias checks | Windows empty enumeration, COM value and key round trip, mock aliases, wrong models, multiple targets | Yes | Target separation | Rebel T7 observed. Regional aliases remain untested on hardware. |
+| Model and firmware | Missing, conflicting, matching and different mock strings | Yes | Prevent wrong-firmware tests | WPD and WIA returned the unconfirmed prefix in 3-1.1.0 |
 | Device protocol, keys, command and image format IDs | Simulated parsing, compiled COM readers | Yes | Driver compatibility | WPD commands describe Windows support, no raw PTP opcode dump |
-| Battery, power, storage and object count | Mock readings | Yes | Interval and burst limits | Card data cannot identify flash or free RAM |
+| Battery, power, storage and object count | Mock readings and one physical USB session | Yes | Interval and burst limits | Card data cannot identify flash or free RAM |
 | Still capture settings | 26 WPD keys and 42 WIA entries with mock rows, sparse Windows regression | Yes | Exposure, focus, flash and resolution mapping | Windows can return battery and count only |
 | Canon settings and descriptors | Scalar, array, structure, string, alias and missing SDK tests | Yes, licensed SDK | ISO, shutter, aperture, lens, focus, drive, style, bracketing and preview | Actual support, access codes and lens values |
 | PC timing | Samples, repeated statistics, timeout, retry and cancel tests | Yes | Poll scheduling, performance budgets | No packet timing, internal latency or guaranteed capture readiness |
 | Observe settings | Simulated ISO, focus changes and busy window | Yes, SDK | Exposure and trap-focus behavior | Change brackets include polling delay. No motor start or acquisition time |
 | Live View | Synthetic JPEG, one-frame opt-in, mocked route restoration and guards | Yes, SDK | Overlay geometry and delivery budget | Real Canon stream, internal buffers, true dropped-frame count and sensor stride |
 | Guided USB detection and transfer | Mock new/old files, disconnect and denied consent | Yes | Sample acquisition, speed | Manual shutter can be blocked. No auto trigger, no request-to-capture timing |
-| Existing USB stills | Picker, refusal, approved transfer, stale identifier, changed size, cleanup and privacy with fixtures | Yes | Exposure and RAW evidence without tethered shooting | Requires stable driver IDs, real transfer unverified |
-| JPEG, EXIF and Canon MakerNotes | Generated JPEG, tagged privacy sample, synthetic MakerNote | Original stills suffice | Exposure values, clipping, focus comparison, thermal trend | Lens-specific tags, calibrated temperature and real shooting intervals |
+| Existing USB stills | Picker, refusal, approved transfer, stale identifier, changed size, cleanup and privacy with fixtures | Yes | Exposure and RAW evidence without tethered shooting | Four physical JPEG transfers passed. CR2 transfer remains unverified. |
+| JPEG, EXIF and Canon MakerNotes | Four USB JPEGs, generated JPEG, privacy and MakerNote fixtures | Original stills suffice | Exposure values, clipping, focus comparison, thermal trend | Lens-specific tags, calibrated temperature and real shooting intervals |
 | RAW and sensor analysis | Generated Bayer DNG via LibRaw and synthetic CR2 precision header | Original CR2 suffices | RAW histogram, black/white and colour processing | Real 1.1.0 CR2 needed for qualification |
 | HTML, JSON, CSV, ZIP and privacy | Full simulated UI, 19 members, SHA-256, private originals and duplicate export tests | No | Reproducible analysis | Integrity checks do not authenticate provenance |
 | Hardware checklist | Project and source review | Independent platform evidence | KI-019, #41, #44 and #45 | All four remain open |

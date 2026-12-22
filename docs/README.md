@@ -4,6 +4,9 @@
 
 ## Start here
 
+- [Windows desktop sources](../windows/README.md) and [USB diagnostics](../tools/T7-Diagnostics/README.md)
+- [Physical USB and JPEG observations](2000D-110/usb-observations.md)
+
 - **Windows** — [Open PowerShell, launch Ubuntu and make your first preview](windows.md)
 - **Linux** — [Install the tools, find the project folder in Bash or set up offline](building.md)
 - [Installation stopping point](installation.md) · [Normal operation and recovery](recovery.md)

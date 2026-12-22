@@ -37,4 +37,4 @@ Run the tests and launcher check on the unzipped build. To rebuild the portable 
 
 ## Further work
 
-Verify the picker on a physical T7. Compare an original CR2/JPEG pair with independent ExifTool output. Check the target's SDK descriptors and preview routing before treating them as qualified. Additional offline work could use de-identified numeric samples to calibrate the comparison metrics and add stills regression tests. See remaining_blockers.md for the hardware questions.
+The picker transferred four JPEGs on one physical T7. Verify the CR2 path. Compare an original CR2/JPEG pair with independent ExifTool output. Check the target's SDK descriptors and preview routing before treating them as qualified. Additional offline work could use de-identified numeric samples to calibrate the comparison metrics and add stills regression tests. See remaining_blockers.md for the hardware questions.

@@ -2,6 +2,12 @@
 
 For Canon EOS Rebel T7, EOS 2000D, EOS 1500D and EOS Kiss X90. The firmware target is 1.1.0. Keep the installed Canon version. This program runs entirely on the PC and never installs anything on the camera.
 
+## Building from this repository
+
+The Git checkout contains source only. The instructions below for running the EXE apply to a built copy. For physical test results see [USB observations](../../docs/2000D-110/usb-observations.md).
+
+On Windows x64, use a clean Python 3.13 environment with Tcl/Tk, NumPy 2.3.5, Pillow 13.0.0 and rawpy 0.25.1. From this directory, run that environment's Python with `runtime.py` to stage the local runtime. Then run `.\build.ps1` in PowerShell and follow the [verification guide](docs/development.md). The runtime, generated COM assemblies, launcher binaries and optional Canon SDK stay outside Git. Keep the collector separate from firmware builds.
+
 ## Start here
 
 1. Keep this folder together. If you received a ZIP, extract it first. Open **T7-Diagnostics.exe**. No terminal or administrator rights are required for normal use. The local build is unsigned.

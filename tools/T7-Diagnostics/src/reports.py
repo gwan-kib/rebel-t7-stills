@@ -2,6 +2,7 @@
 from pathlib import Path
 import csv, io, json, hashlib, html, zipfile, os, tempfile, re
 from datetime import datetime
+from findings import geometry, iso_series
 from camera import ROOT, stats, utc, Problem, check, settings, VERSION
 def storage_text(cards):
     def size(n):return 'unknown' if n is None else '%.2f GB'%(n/1e9)
@@ -32,7 +33,12 @@ def evidence(r):
     versions=sorted({v for s in r['samples'] for v in file_versions(s)})
     file_note=('File tags only. '+', '.join(versions)+'. Cannot confirm current firmware.') if versions else 'No recognized Canon firmware tag in the selected stills.'
     target_raw=any(s.get('raw') and s.get('model') and s.get('format')=='CR2' for s in r['samples'])
-    return [
+    progress = []
+    for row in iso_series(r['samples']):
+        ids = ', '.join(map(str, row['samples']))
+        note = ', '.join(row['reasons']) or 'Requested ISO values with fixed shutter and aperture. Lighting and framing unverified.'
+        progress.append(('ISO progression · '+ids, 'yellow' if row['reasons'] else 'green', note))
+    return progress + [
         ('Camera identification','green' if r['device'].get('model') else 'yellow','USB family plus model check.'),
         ('Firmware',{'match':'green','unknown':'yellow'}.get(status,'red'),fw),
         ('Photography settings','yellow' if shooting else 'red',('%d setting readings. See Properties.'%len(shooting)) if shooting else 'No shooting settings. Try an original JPEG or CR2.'),
@@ -66,6 +72,9 @@ th{background:#e2eef1}tr:nth-child(odd){background:#f6f9fa}li{margin:7px}</style
         '<h2>Host and sample timing · ms</h2>'+table(['Metric','Count','Minimum','Median','Mean','Maximum','SD'],[[name]+[round(m[k],3) for k in ('n','minimum','median','mean','maximum','sd')] for name,m in metrics.items()])+
         '<h2>USB preview</h2>'+html.escape(str(r['live'] or 'No preview run'))+
         '<h2>Stills</h2>'+table(['Sample','Origin','Test','Format','File firmware','Exposure metadata','RAW active area','Processing ms'],[[s['sample'],s.get('origin'),s['test'],s['format'],', '.join(file_versions(s)) or None,s.get('exif'),s.get('raw',{}).get('active_xywh'),s.get('analysis_ms')] for s in r['samples']])+
+        '<h2>Capture bounds in pixels</h2><p>Left, top, width and height. Only the same CR2 can compare both sources. Decoder margins may differ. These are file coordinates.</p>'+
+        table(['Sample','MakerNote','Decoder','Comparison','Decoder minus MakerNote'],
+              [[v['sample'],v['maker_xywh'],v['decoder_xywh'],v['comparison'],v.get('decoder_minus_maker')] for v in geometry(r['samples'])])+
         '<h2>Still comparisons</h2><p>JPEG scores use resized luminance. Scene detail, compression and camera movement can affect every score.</p>'+
         table(['Sample','JPEG black / white pixels','Edge score','Change from prior still','Low-light residual MAD','Interval ms'],[[s['sample'],s.get('preview_black_white'),s.get('edge_score'),s.get('change'),s.get('luma_residual_mad'),s.get('interval_ms')] for s in r['samples']])+
         '<h2>RAW clipping by Bayer site</h2>'+table(['Sample','Site (row, column)','Channel index','Pixels','At black','At white'],[[s['sample'],p['site'],p['channel'],p['pixels'],p['at_black'],p['at_white']] for s in r['samples'] for p in s.get('raw',{}).get('counts',[])])+
@@ -89,8 +98,13 @@ def export(r,stop,base=None):
     fields={'sample','test','utc','format','bytes','dimensions','mean_rgb','edge_score','preview_black_white','exif','model','lens','canon','timestamp_precision','analysis_ms','interval_ms','transfer_ms','MB_s','origin'}
     fields.update(('change','luma_residual_mad'))
     samples=[{k:v for k,v in s.items() if k in fields} for s in r['samples']]
+    # Session-local ordinal only. Do not export the internal batch value.
+    selections={}
+    for source, item in zip(r['samples'],samples):
+        item['selection']=selections.setdefault(source.get('_batch'),len(selections)+1)
     ev=evidence(r)
     summary=dict(schema=r['schema'],collector_version=VERSION,mode=r['mode'],started=r['started'],exported=utc(),device=r['device'],warnings=r['warnings'],
+        iso_series=iso_series(r['samples']),geometry=geometry(r['samples']),
         shooting_setting_readings=len(settings(r)),storage=r['storage'],next_step=next_step(r),
         available=sum(x['raw'] is not None for x in r['properties']),properties=len(r['properties']),samples=len(samples),timings_ms=metrics,live=r['live'],evidence=ev)
     parts={'summary.json':summary,'summary.html':formatted(r,metrics),'device/identification.json':r['device'],

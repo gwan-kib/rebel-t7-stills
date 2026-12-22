@@ -57,6 +57,7 @@ def ok(rc):
     if rc:raise Problem('Canon SDK error 0x%08X'% (rc&0xffffffff))
 @contextlib.contextmanager
 def session():
+    if not DLL.is_file():raise Problem('Licensed Canon x64 SDK absent. See README for Live View setup.')
     status=c.windll.ole32.CoInitializeEx(None,2)
     if status<0:raise Problem('The SDK requires an STA thread.')
     try:
@@ -64,7 +65,6 @@ def session():
     finally:c.windll.ole32.CoUninitialize()
 @contextlib.contextmanager
 def _session():
-    if not DLL.is_file():raise Problem('Licensed Canon x64 SDK absent. See README for Live View setup.')
     try:d=c.WinDLL(str(DLL))
     except OSError:raise Problem('Canon runtime unavailable. Check x64 SDK dependencies.')
     cameras=P();cam=P();opened=False

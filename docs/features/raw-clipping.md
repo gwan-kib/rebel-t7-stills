@@ -42,7 +42,7 @@ The same single pass supplies counts and graph. A 320 × 200 mask consumes 64,00
 
 Tests check exact counts and marker colours on a small padded frame, reject bad levels and Bayer arrangements, and check red in the exported lab PPM.
 
-Black noise can trigger blue without proving useful detail is lost. The desktop uses median channel black and decoder white. Markers under text or graph may be covered. These values are unrelated to the adjustable Live View zebras.
+Black noise can trigger blue without proving useful detail is lost. The desktop resolves black and white separately at each visible Bayer site. The two greens may have different levels. Missing or zero channel white falls back to the decoder's global white. The JSON fields `black_sites` and `white_sites` follow `visible_cfa` in row-major order. A common `black` or `white` is null if that threshold varies across sites. The `active_xywh` fields are left, top, width and height in file coordinates. Markers under text or graph may be covered. These values are unrelated to the adjustable Live View zebras.
 
 ### Turn it off
 

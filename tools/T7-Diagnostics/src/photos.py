@@ -93,6 +93,10 @@ def raw(path):
     with rawpy.imread(str(path)) as a:
         s=a.sizes;img=a.raw_image_visible
         pattern=a.raw_pattern;desc=a.color_desc.decode('ascii','replace')
+        # raw_image_visible may start on an odd row or column. Bind each
+        # site's thresholds to the visible crop instead of the file origin.
+        if pattern is not None and img.ndim==2:
+            pattern=a.raw_colors_visible[:pattern.shape[0],:pattern.shape[1]].copy()
         if not re.fullmatch('[RGBGCMYW]+',desc):desc=None
         counts=[]
         if pattern is not None and img.ndim==2:

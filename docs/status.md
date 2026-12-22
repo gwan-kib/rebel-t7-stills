@@ -32,8 +32,10 @@
 
 ## Where the ARM tests ran
 
+The revised lab adds eight Bayer-site checks for a total of 232. The module still has 68 checks with substitute services. [USB observations](2000D-110/usb-observations.md) describe the separate photo transfer test. No on-camera feature has been enabled.
+
 The [Unicorn run](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522461508) and [qemu-eos run](https://github.com/gwan-kib/rebel-t7-stills/actions/runs/50522110099) each passed the same 68 object checks and 224 lab assertions. These use simulated ML services and synthetic inputs. The QEMU job also exercised four debugger tests. Its 2000D machine-list check verifies registration only.
 
 ## Startup dependency
 
-Historical QEMU experiments stop before the required user interface and storage milestones. Direct entry, a low-vector experiment and a provisional flash response allowed later Canon tasks to run. The first Intercom completion remained pending. This project's [independent branch test](emulation.md) reproduces the edge condition without a firmware boot. No full Magic Lantern image, installable package, physical capture, Canon menu continuity, thermal measurement or hardware rollback is claimed.
+The original direct-entry experiment stopped at the initial Intercom request. The [ROM1 reset-window experiment](emulation.md) runs Canon's own earlier initialization. Two runs of the stills emulator reached GUI and playback task entries and the Startup epilogue. These are experimental Canon milestones. The ARM stills tests use substitute ML services. No ML handoff, installable package, physical capture, visible Canon menu, thermal measurement or hardware rollback is verified.

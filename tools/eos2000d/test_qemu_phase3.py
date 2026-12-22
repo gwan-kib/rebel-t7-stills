@@ -246,6 +246,23 @@ class DebuggerPacketTests(unittest.TestCase):
         finally:
             client.close();server.close()
 
+    def test_sampling_timeout_does_not_consume_partial_reply(self):
+        from unittest.mock import patch
+        client, server = socket.socketpair()
+        with client, server:
+            debugger = Gdb(client)
+            server.sendall(b"+$OK#9a")
+            # The stop begins before 2.5, its payload finishes afterwards.
+            with patch("tools.eos2000d.qemu_probe.time.monotonic",
+                       side_effect=[1, 2, 2.1, 3, 3, 3, 3, 3]):
+                self.assertEqual(debugger.receive(2.5, wait_for_stop=True), "OK")
+            self.assertEqual(server.recv(1), b"+")
+            self.assertIsNone(debugger.receive(0, wait_for_stop=True))
+            server.sendall(b"$O")
+            with patch("tools.eos2000d.qemu_probe.time.monotonic", side_effect=[1, 1, 6]):
+                with self.assertRaises(socket.timeout):
+                    debugger.receive(2, wait_for_stop=True)
+
     def test_receive_rejects_oversized_packet_without_ack(self):
         client,server=socket.socketpair()
         try:
@@ -281,6 +298,21 @@ class DebuggerPacketTests(unittest.TestCase):
 
 
 class QemuWorkdirTests(unittest.TestCase):
+    def test_sd_only_is_specific_to_the_updated_110_machine(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            prepare(root, True, True, "110", sd_only=True)
+            self.assertTrue((root / "sd.img").is_file())
+            self.assertFalse((root / "cf.img").exists())
+            self.assertIn("if=ide", launch_command(root, "qemu", "110"))
+            with self.assertRaises(ValueError):
+                launch_command(root, "qemu", "130")
+            self.assertNotIn("if=ide", launch_command(root, "qemu", "110", sd_only=True))
+            with self.assertRaises(ValueError):
+                prepare(root, True, True, "130", sd_only=True)
+            with self.assertRaises(ValueError):
+                launch_command(root, "qemu", "130", sd_only=True)
+
     def test_110_needs_canonical_rom1_and_forbids_rom0(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

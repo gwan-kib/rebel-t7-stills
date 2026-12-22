@@ -117,4 +117,7 @@ void draw_status(Canvas, const Settings *, const Inputs *);
 enum status preview(const Settings *, enum mode, Frame, Canvas);
 enum status review(const Settings *, enum mode, Frame, unsigned black, unsigned white,
                    const uint8_t cfa[4], Canvas, struct stats *);
+/* Four sites in row-major order at the visible crop origin. */
+enum status review_sites(const Settings *, enum mode, Frame, const unsigned black[4],
+                         const unsigned white[4], const uint8_t cfa[4], Canvas, struct stats *);
 #endif

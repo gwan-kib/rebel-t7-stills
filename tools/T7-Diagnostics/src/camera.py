@@ -4,7 +4,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 ROOT=Path(__file__).resolve().parents[1]
 TARGET='1.1.0'
-VERSION='2.0'
+VERSION='2.1'
 def utc(): return datetime.now(timezone.utc).isoformat(timespec='milliseconds')
 def alias(s):
     s=' '.join(str(s).split())
@@ -38,7 +38,7 @@ def check(stop):
 def run(args, stop, timeout=15, cwd=None):
     check(stop)
     try:
-        p=subprocess.Popen([str(x) for x in args],cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=subprocess.CREATE_NO_WINDOW)
+        p=subprocess.Popen([str(x) for x in args],cwd=cwd,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
     except OSError: raise Problem('Component missing or blocked. Check the bin and runtime folders.')
     end=time.monotonic()+timeout
     try:

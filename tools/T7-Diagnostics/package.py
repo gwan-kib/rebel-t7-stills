@@ -11,7 +11,7 @@ for directory in ('src','docs','tests','runtime'):
         if p.is_symlink() or not p.resolve().is_relative_to(root):raise ValueError(p)
         if p.suffix.lower() in ('.cr2','.jpg','.dng','.jpeg','.zip','.fir','.bin','.log') or 'edsdk' in p.name.lower():raise ValueError(p)
         members.append(p.relative_to(root).as_posix())
-target=root.parent/'T7-Diagnostics-2.0-Windows-x64.zip'
+target=root.parent/'T7-Diagnostics-2.1-Windows-x64.zip'
 with ZipFile(target,'x',compression=ZIP_DEFLATED) as z:
     manifest=[]
     for path in members:

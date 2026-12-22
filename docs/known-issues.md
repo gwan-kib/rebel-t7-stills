@@ -6,7 +6,10 @@
 | `No module named companion` or missing Makefile | In Bash, enter `cd ~/rebel-t7-stills` and then `source .venv/bin/activate`. Check `pwd`. See [build setup](building.md) if the files are missing |
 | Simulator says `Invalid or unavailable operation` after a shell command | Type `quit`. When the Bash prompt returns, run the shell command there |
 | No boot file or physical Still menu | Expected. This is an ARM research module. There is no working 1.1.0 ML host. Follow the [installation stopping point](installation.md) |
+| The Canon startup check passes but there is no Still menu | Expected. The private check observes Canon task entry. The ML stills module runs only in separate test programs. See [emulation](emulation.md) |
 | Reset, flash assertion or Intercom wait under QEMU | These are distinct historical stages. Review [emulation](emulation.md). Never inject a response to obtain a passing result |
+| Windows reports `3-1.1.0` | The prefix is unresolved. Leave controls locked. [Offline analysis](2000D-110/usb-observations.md#offline-regression) still works |
+| The ISO test has four photos but remains incomplete | The test checks ISO values, fixed aperture and shutter, and consistent dimensions within one selection. Four ISO 100 photos cannot establish an ISO progression |
 | Unavailable driver or no current value | Physical inputs are blocked. In the lab turn on EXPO or DIAG. Unknown meter, clock and sensor values must stay unknown |
 | Invalid settings | Check option ranges, step increments and LOW below HIGH when both are on. Restart the lab in an empty directory for corrupt saved preferences |
 | No review graph or misleading exposure | Enable HIST and issue `review`. Preview uses processed luma. The lab's black and white levels are synthetic. Auto values await events |

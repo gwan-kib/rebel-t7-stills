@@ -35,6 +35,12 @@ The existing-file picker and new-file watch use the same read-only stream. Only 
 
 Run the tests and launcher check on the unzipped build. To rebuild the portable ZIP run `.\runtime\python.exe -I -B package.py` from the project folder. The script refuses to overwrite an existing ZIP. It excludes generated caches and the Canon SDK, then verifies the archive and digest of every member.
 
+## Version 2.1 checks
+
+The offline reader verifies the fixed member list and recomputes all member hashes. It reconciles prefix snapshots from the same collection before counting transfers. A session uses the schema, mode, collection start and unchanged property and device records. Two different sample lists for the same session must agree up to the shorter list's length. The digest and session key stay private. An archive cannot grant hardware permissions.
+
+ISO checks group by selection, source, model and format. Only the selection ordinal is added to the sample allowlist. The computed rectangle uses inclusive MakerNote endpoints. A decoder comparison requires data from the same CR2. Synthetic tests cover missing levels, mismatches, unchanging ISO, isolated selections, malformed ZIPs and prefixed Windows versions. Linux can run the portable tests with Python, Pillow, NumPy, Tk and rawpy. The Windows job also builds the native clients and checks COM, simulation, UI sizing and packaging.
+
 ## Further work
 
-The picker transferred four JPEGs on one physical T7. Verify the CR2 path. Compare an original CR2/JPEG pair with independent ExifTool output. Check the target's SDK descriptors and preview routing before treating them as qualified. Additional offline work could use de-identified numeric samples to calibrate the comparison metrics and add stills regression tests. See remaining_blockers.md for the hardware questions.
+The picker transferred four JPEGs on one physical T7. Verify the CR2 path. Compare an original CR2/JPEG pair with independent ExifTool output. Check the target's SDK descriptors and preview routing before treating them as qualified. See remaining_blockers.md for the hardware questions.

@@ -53,3 +53,15 @@ Windows WPD and WIA readers run without a Canon developer kit. For Canon-specifi
 | Report absent | Check local free space and permissions. A cancelled or failed step leaves the previous report available. |
 
 See [the diagnostic matrix](docs/diagnostics.md), [research sources](docs/public_research.md), [open hardware questions](docs/remaining_blockers.md) and [developer guide](docs/development.md). The project is independent of both firmware repositories.
+
+## Check existing reports offline
+
+Version 2.1 can check original version 1, 2.0 and 2.1 diagnostic exports. It uses the Python standard library. The reports stay on your PC. From the extracted diagnostic folder in PowerShell, run the following with the paths of the snapshots you have.
+
+~~~powershell
+.\runtime\python.exe -I -B src\audit.py "C:\Reports\first.zip" "C:\Reports\later.zip"
+~~~
+
+From a source checkout, use `python -I -B src/audit.py` followed by the ZIP paths. The checker reads the fixed set of report members in memory. It rejects duplicate entries, unexpected files, hash mismatches, inconsistent counts and conflicting sample histories. These checks detect changes and cannot prove the origin of a file. The archive size limit is 64 MiB with at most 16 MiB per member.
+
+Each session has its own results. The checker counts approved USB transfers separately from local photos, labels ambiguous versions and never enables controls. A new report shows any ISO values still missing and warns if aperture, shutter or image dimensions changed. Earlier reports lack selection numbers. Their ISO results remain descriptive. The sensor comparison uses the MakerNote and decoder for the same CR2 only.

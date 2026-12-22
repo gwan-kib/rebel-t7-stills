@@ -11,7 +11,11 @@ int main(void) {
     if (!read_all(a, sizeof a) || !read_all(cfa, 4))
         return 2;
     unsigned raw = a[0], w = a[1], h = a[2], cw = a[3], ch = a[4];
-    if (raw > 1 || w < 2 || h < 2 || w > 8192 || h > 8192 || cw < 2 || ch < 2 || cw > 1920 || ch > 1080)
+    if (raw > 2 || w < 2 || h < 2 || w > 8192 || h > 8192 || cw < 2 || ch < 2 || cw > 1920 || ch > 1080)
+        return 2;
+    unsigned levels[8];
+    _Static_assert(sizeof(unsigned) == 4, "32-bit levels required");
+    if (raw == 2 && !read_all(levels, sizeof levels))
         return 2;
     size_t bytes = w * h * (raw ? 2u : 1u);
     void *pixels = malloc(bytes);
@@ -23,7 +27,7 @@ int main(void) {
     }
     Settings s;
     defaults(&s);
-    s.v[HIST] = s.v[CLIP] = raw;
+    s.v[HIST] = s.v[CLIP] = raw != 0;
     s.v[PEAK] = a[7];
     s.v[HIGH] = a[8];
     s.v[LOW] = a[9];
@@ -32,7 +36,13 @@ int main(void) {
     struct stats st = {0};
     Frame f = {pixels, bytes, w, h, w * (raw ? 2u : 1u)};
     Canvas c = {buf, cw * ch, cw, ch};
-    enum status result = raw ? review(&s, REVIEW, f, a[5], a[6], cfa, c, &st) : preview(&s, LIVE, f, c);
+    enum status result;
+    if (raw == 2)
+        result = review_sites(&s, REVIEW, f, levels, levels + 4, cfa, c, &st);
+    else if (raw)
+        result = review(&s, REVIEW, f, a[5], a[6], cfa, c, &st);
+    else
+        result = preview(&s, LIVE, f, c);
     if (!result) {
         Inputs in = {.mode = raw ? REVIEW : LIVE};
         draw_status(c, &s, &in);

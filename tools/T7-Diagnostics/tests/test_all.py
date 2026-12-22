@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT/'src'),str(ROOT/'tests')]
-import camera as c, sdk, app, reports, photos, fixture
+import camera as c, sdk, app, reports, photos, fixture, audit, findings
 from PIL import Image
 def silent(*args):pass
 def token(i):return c.base64.b64encode(bytes([i])*32).decode()
@@ -13,6 +13,7 @@ class Tests(u.TestCase):
     def setUp(self):
         tmp=tempfile.TemporaryDirectory();self.addCleanup(tmp.cleanup);self.tmp=Path(tmp.name)
         self.stop=threading.Event();self.r=c.collect(True,self.stop,silent)
+    @u.skipUnless(sys.platform == "win32", "requires Windows WPD and compiled COM reader")
     def test_windows_com(self):
         self.assertTrue(c.run([ROOT/'bin'/'Reader.exe','selftest'],self.stop)['ok'])
     def test_identity(self):
@@ -132,11 +133,92 @@ class Tests(u.TestCase):
         self.assertIn('Choose existing USB stills',reports.next_step(r))
         self.assertNotIn('Storage 6 0x80070490',r['warnings'])
         self.assertEqual(r['storage'],[{'capacity':10000000,'free':8000000}])
+    def test_windows_prefix_never_becomes_live_proof(self):
+        response=c.initial(False)
+        c.wpd(response,dict(c.mock(),**{'3':'3-1.1.0'}))
+        c.wia(response,{'rows':[{'id':1026,'raw':'3-1.1.0'}]})
+        c.identify(response)
+        for source in ('WPD','WIA'):
+            self.assertEqual(response['device']['firmware_notes'][source],
+                             'Prefixed version 3-1.1.0 (unconfirmed).')
+        for n,(tv,av,h) in enumerate([(1/160,8,2656),(1/125,7.1,2240),
+                                      (1/125,7.1,2240),(1/160,8,2240)]):
+            photos.append(response,dict(test='ISO progression',origin='selected USB still',
+                format='JPEG',dimensions=[3984,h],model='Canon EOS Rebel T7',
+                canon=dict(Firmware='1.1.0',SensorWidth=6096,SensorHeight=4051,
+                           Left=88,Top=47,Right=6087,Bottom=4046),
+                exif=dict(ISO=100,FNumber=av,ExposureTime=tv),transfer_ms=120+n,bytes=2400000))
+        self.assertIsNone(response['device']['firmware'])
+        self.assertFalse(c.settings(response))
+        with patch.object(sdk,'session') as session:
+            with self.assertRaises(c.Problem):sdk.live(response,1,self.stop,silent)
+            session.assert_not_called()
+        folder=reports.export(response,self.stop,self.tmp)
+        self.assertIn('ISO never changed',(folder/'summary.html').read_text(encoding='utf8'))
+        obs=audit.summarize([folder.with_suffix('.zip')])
+        self.assertFalse(obs['controls_authorized'])
+        row=obs['sessions'][0]
+        self.assertEqual(row['usb_file_versions'],{'1.1.0':4})
+        self.assertEqual(row['usb_bounds'][0]['maker_xywh'],[88,47,6000,4000])
+        self.assertEqual(row['usb_bounds'][0]['comparison'],'unpaired')
+        self.assertIn('shutter changed',row['usb_iso_metadata'][0]['reasons'])
+        self.assertFalse(row['usb_iso_metadata'][0]['metadata_complete'])
+
+    def test_iso_series_and_bounds(self):
+        samples=[dict(test='ISO progression',format='JPEG',origin='local file',sample=i,
+                      exif=dict(ISO=v,FNumber=8,ExposureTime=1/160))
+                 for i,v in enumerate((100,400,1600,6400),1)]
+        self.assertTrue(findings.iso_series(samples)[0]['metadata_complete'])
+        samples[-1]['_batch']=2
+        self.assertFalse(any(row['metadata_complete'] for row in findings.iso_series(samples)))
+        tags=dict(SensorWidth=6096,SensorHeight=4051,Left=88,Top=47,Right=6087,Bottom=4046)
+        f=dict(format='CR2',sample=1,canon=tags,raw=dict(active_xywh=[76,36,6020,4014]))
+        self.assertEqual(findings.geometry([f])[0]['decoder_minus_maker'],[-12,-11,20,14])
+        f['raw']['active_xywh']=[88,47,6000,4000]
+        self.assertEqual(findings.geometry([f])[0]['comparison'],'same')
+        for value in [True,6096,-1,1,None]:
+            self.assertEqual(findings.rectangle(dict(tags,Right=value)),'invalid')
+
+    def test_snapshot_integrity(self):
+        def bundle():
+            return reports.export(self.r,self.stop,self.tmp).with_suffix('.zip')
+        first=bundle()
+        app.demo(self.r,'ISO progression',self.stop)
+        second=bundle()
+        combined=audit.summarize([second,first,second])
+        self.assertEqual(len(combined['sessions']),1)
+        self.assertEqual(combined['sessions'][0]['samples'],3)
+        self.assertEqual(combined['sessions'][0]['usb_stills'],0)
+        self.r['samples'][0]['exif']['ISO']=200
+        with self.assertRaises(ValueError):audit.summarize([second,bundle()])
+        with zipfile.ZipFile(second) as z:
+            files={k:z.read(k) for k in z.namelist()}
+        for change in ('extra','duplicate','mismatch','incomplete','bad-count','bad-mode'):
+            damaged=self.tmp/(change+'.zip')
+            edit=dict(files)
+            if change=='extra':edit['../photo.jpg']=b'x'
+            if change=='mismatch':edit['summary.json']+=b' '
+            if change=='incomplete':edit.pop('summary.html')
+            if change in ('bad-count','bad-mode'):
+                meta=json.loads(edit['summary.json'])
+                if change=='bad-mode':meta['mode']='USB'
+                else:meta['samples']=1
+                edit['summary.json']=json.dumps(meta).encode()
+                edit.pop(audit.SUMS)
+                edit[audit.SUMS]=reports.sums(edit).encode()
+            with zipfile.ZipFile(damaged,'x') as z:
+                for name,data in edit.items():z.writestr(name,data)
+                if change=='duplicate':
+                    with self.assertWarns(UserWarning):z.writestr('summary.html',b'')
+            with self.assertRaises(ValueError):audit.summarize([damaged])
+        self.assertFalse((self.tmp/'photo.jpg').exists())
+
     def test_lens_filter(self):
         for name in ('EF-S18-55mm f/3.5-5.6 IS II','Canon EF 50mm f/1.8 STM','EF70-200mm f/2.8L IS III USM'):
             self.assertEqual(c.lens(name),name)
         for name in ('EF-S18-55mm Private Name','EF50mm 123456789','EF100mm f/2.8/Owner'):
             self.assertIsNone(c.lens(name))
+    @u.skipUnless(sys.platform == "win32" or os.getenv("DISPLAY"), "requires a display")
     def test_picker_gui(self):
         w=app.tk.Tk();w.withdraw();self.addCleanup(w.destroy);ui=app.App(w,True)
         files=[{'frame':'0031','ext':'.cr2','bytes':22000000},{'ext':'.jpg','bytes':4000000}]
@@ -265,6 +347,7 @@ class Tests(u.TestCase):
         self.assertNotIn('EdsSendCommand',sdk_src)
         with patch.object(sdk,'route') as fn,patch.object(c,'read') as reader:
             c.collect(True,self.stop,silent);fn.assert_not_called();reader.assert_not_called()
+    @u.skipUnless(sys.platform == "win32", "requires a Windows desktop for DPI and Tk")
     def test_gui(self):
         import ctypes
         ctypes.windll.user32.SetProcessDPIAware()

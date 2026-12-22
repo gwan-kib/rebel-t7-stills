@@ -39,3 +39,9 @@ The selected test label was ISO progression, but ISO never changed. The shortest
 - Keep the existing-file transfer as an optional way to inspect exposure data. More photographs are unnecessary for loader and memory research.
 - Flash identity (KI-019), controller protocol (#41), safe memory and loader handoff (#44), and autonomous execution (#45) remain open in the [firmware project](https://github.com/gwan-kib/magiclantern_simplified_2000D_130/issues). No camera installer or recovery procedure was tested.
 - Use the [collector source](../../tools/T7-Diagnostics/README.md) for reproduction. Keep original files, reports, identifiers, capture dates and paths private.
+
+## Offline regression
+
+The [2.1 checker](../../tools/T7-Diagnostics/src/audit.py) replayed all three original archives. The 54 manifest entries matched. Two collection sessions remained after grouping snapshots. Only the later session had transfers. The four USB JPEGs reported 1.1.0, all four inclusive rectangles resolved to (88, 47, 6000, 4000), and the aggregate rate was 18.47 MB/s. The checker found no live shooting settings. The legacy archives omit selection boundaries. They cannot establish a completed controlled test.
+
+The [report builder](../../tools/T7-Diagnostics/src/findings.py) now separates repeated selections and checks the ISO plan against the actual file values. It compares a CR2 MakerNote with that file's own decoded crop when both exist. A difference can reflect the decoder's definition of a visible area. The software never crops the RAW image to match the JPEG rectangle. Independent generated-image checks cover shifted Bayer origins, unequal levels for the two green sites and the observed JPEG dimensions. A real 1.1.0 CR2 is still required for camera-specific validation.

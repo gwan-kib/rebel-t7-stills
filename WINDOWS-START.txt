@@ -1,0 +1,37 @@
+Rebel T7 Stills for Windows
+============================
+Double-click Start-T7.cmd in Camara Repos. You can also double-click T7.cmd
+in this folder. No administrator access, Ubuntu or camera is needed.
+
+1 opens a sample overlay. Look for green focus edges and white thirds.
+2 starts the simulated camera. Enter one command per line after T7 lab.
+
+    show
+    set EXPO 1
+    set CROP 1
+    live
+    set PROGRAM 1
+    set COUNT 2
+    run
+    tick 5000
+    quit
+
+Expect two simulated shots and one restore. After quit, select 5 for live.png.
+Use live or review once per session. Start a new session for a new preview.
+The save command remembers simulator settings between sessions.
+
+3 accepts a dragged JPG, PNG or supported T7 CR2 copy. Press Enter after
+dropping the file. Previews go under My Results in this OneDrive folder.
+4 opens the three sample merges. 5 opens your output folder. 0 exits.
+
+For advanced commands, open PowerShell in this folder and type
+    .\.venv\Scripts\python.exe -m companion --help
+    .\.venv\Scripts\python.exe -m companion hdr --help
+    .\.venv\Scripts\python.exe -m companion focus --help
+    .\.venv\Scripts\python.exe -m companion night --help
+
+Use new output names. Keep build and .venv in place. The Linux make clean
+command would remove the Windows programs. This local source snapshot is
+based on gwan-kib/rebel-t7-stills at be891b8ac429f5b9c13203c7481aa2e9248bc9d3.
+It has local Windows compatibility changes and no Git history. Desktop use
+only. Do not put the files on an SD card or try to flash the camera.

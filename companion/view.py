@@ -71,7 +71,7 @@ def render(path, dest, raw=False, peak=0, high=0, low=0, false=False, crop=0):
     args = struct.pack(
         "<12I", raw, w, h, cw, ch, black, white, peak, high, low, false, crop
     )
-    exe = Path(__file__).resolve().parents[1] / "build/render"
+    exe = Path(__file__).resolve().parents[1] / ("build/render.exe" if sys.platform == "win32" else "build/render")
     job = subprocess.run(
         [exe], input=args + cfa + pixels.tobytes(), capture_output=True, timeout=30
     )
